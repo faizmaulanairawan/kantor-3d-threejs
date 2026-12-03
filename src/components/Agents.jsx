@@ -32,10 +32,13 @@ function Head({ skin, hairColor, y = 0, glasses = false }) {
 }
 
 /**
- * Agen duduk di kursi stasiun kerja, animasi ngetik.
+ * Agen duduk di kursi stasiun kerja.
  * Dipasang di dalam grup Workstation: posisi kursi lokal [0,0,0.78], menghadap -z.
+ * working=true  -> animasi ngetik (tugas keur dijalankeun beneran di server)
+ * done=true     -> leungeun diangkat (tugas karék rengse)
+ * duanana false -> diuk tenang, leungeun reureuh (sayaga)
  */
-export function SeatedAgent({ data, playing, onHover, onSelect }) {
+export function SeatedAgent({ data, playing, working = false, done = false, onHover, onSelect }) {
   const leftArm = useRef()
   const rightArm = useRef()
   const head = useRef()
@@ -45,9 +48,20 @@ export function SeatedAgent({ data, playing, onHover, onSelect }) {
   useFrame((_, delta) => {
     if (playing) clock.current += delta
     const t = clock.current
-    if (leftArm.current) leftArm.current.rotation.x = -0.75 + Math.sin(t * 9 + phase) * 0.13
-    if (rightArm.current) rightArm.current.rotation.x = -0.75 + Math.sin(t * 9 + phase + Math.PI) * 0.13
-    if (head.current) head.current.rotation.y = Math.sin(t * 0.7 + phase) * 0.14
+    const mulus = Math.min(1, delta * 9)
+    const targetL = done
+      ? -2.85 + Math.sin(t * 5 + phase) * 0.12
+      : working
+        ? -0.75 + Math.sin(t * 9 + phase) * 0.13
+        : -0.22
+    const targetR = done
+      ? -2.85 + Math.sin(t * 5 + phase + 0.6) * 0.12
+      : working
+        ? -0.75 + Math.sin(t * 9 + phase + Math.PI) * 0.13
+        : -0.22
+    if (leftArm.current) leftArm.current.rotation.x += (targetL - leftArm.current.rotation.x) * mulus
+    if (rightArm.current) rightArm.current.rotation.x += (targetR - rightArm.current.rotation.x) * mulus
+    if (head.current) head.current.rotation.y = Math.sin(t * 0.7 + phase) * (working ? 0.07 : 0.14)
   })
 
   return (

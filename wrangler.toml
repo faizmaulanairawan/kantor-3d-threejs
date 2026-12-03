@@ -1,0 +1,7 @@
+name = "kantor-3d-threejs"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-03"
+
+# Workers AI — dipaké Pages Function /api/task sangkan agen bisa digawe enyaan
+[ai]
+binding = "AI"

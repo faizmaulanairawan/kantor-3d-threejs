@@ -144,7 +144,7 @@ function MeetingCorner() {
   )
 }
 
-export default function OfficeScene({ playing, hoveredId, selectedId, onHover, onSelect }) {
+export default function OfficeScene({ playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
   const wood = useMemo(() => woodTexture(), [])
   return (
     <>
@@ -210,7 +210,14 @@ export default function OfficeScene({ playing, hoveredId, selectedId, onHover, o
           onSelect={onSelect}
         >
           {w.hasAgent && (
-            <SeatedAgent data={w} playing={playing} onHover={onHover} onSelect={onSelect} />
+            <SeatedAgent
+              data={w}
+              playing={playing}
+              working={agentStates[w.id] === 'working'}
+              done={agentStates[w.id] === 'done'}
+              onHover={onHover}
+              onSelect={onSelect}
+            />
           )}
         </Workstation>
       ))}
