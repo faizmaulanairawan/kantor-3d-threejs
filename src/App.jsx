@@ -6,7 +6,7 @@ import OfficeScene from './components/OfficeScene.jsx'
 import { WORKSTATIONS } from './data.js'
 
 const PRESETS = {
-  umum: { label: 'Tampak Umum', pos: [11.5, 8, 12.5], target: [0, 0.7, -0.5] },
+  umum: { label: 'Tampak Umum', pos: [14.5, 11, 14.5], target: [0, 0.3, -0.5] },
   meja: { label: 'Meja Kerja', pos: [3.4, 2.8, 3.8], target: [-1.2, 0.8, -2.4] },
   rapat: { label: 'Ruang Rapat', pos: [-2.6, 3.1, 9.5], target: [-6.8, 0.7, 4.2] },
 }
@@ -297,7 +297,7 @@ export default function App() {
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        camera={{ position: PRESETS.umum.pos, fov: 42, near: 0.1, far: 120 }}
+        camera={{ position: PRESETS.umum.pos, fov: 35, near: 0.1, far: 120 }}
         onPointerMissed={() => setSelected(null)}
       >
         <Suspense fallback={null}>

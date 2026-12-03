@@ -15,7 +15,7 @@ function canvasTexture(w, h, draw) {
 /** Lantai papan kayu prosedural */
 export function woodTexture() {
   const tex = canvasTexture(512, 512, (ctx, w, h) => {
-    const browns = ['#9a6b43', '#8f6238', '#a4744a', '#96683f', '#855c33']
+    const browns = ['#c9a26d', '#c09a5f', '#d2ab74', '#c59e66', '#bb9257']
     const rows = 6
     const rh = h / rows
     for (let r = 0; r < rows; r++) {
@@ -101,23 +101,23 @@ export function ultraTexture(flipped = false) {
   })
 }
 
-/** Langit gradasi (untuk kubah langit di luar kantor) */
+/** Langit gradasi senja (untuk kubah langit di luar kantor) */
 export function skyTexture() {
   return canvasTexture(64, 512, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h)
-    g.addColorStop(0, '#5f9fd8')
-    g.addColorStop(0.38, '#9dc4e6')
-    g.addColorStop(0.52, '#d9ecf5')
-    g.addColorStop(0.58, '#f7e3ba')
-    g.addColorStop(0.64, '#cdb894')
-    g.addColorStop(1, '#a08b6d')
+    g.addColorStop(0, '#131e38')
+    g.addColorStop(0.36, '#2f4a76')
+    g.addColorStop(0.5, '#77688a')
+    g.addColorStop(0.57, '#e8975a')
+    g.addColorStop(0.63, '#8a5a38')
+    g.addColorStop(1, '#241c15')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, w, h)
   })
 }
 
 /** Fasad gedung perkotaan: grid jendela, sebagian menyala */
-export function buildingTexture(base = '#8fa3b5', seed = 1) {
+export function buildingTexture(base = '#8fa3b5', seed = 1, lit = 0.3) {
   let s = seed * 7919 + 13
   const rnd = () => {
     s = (s * 16807) % 2147483647
@@ -133,7 +133,7 @@ export function buildingTexture(base = '#8fa3b5', seed = 1) {
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const r = rnd()
-        ctx.fillStyle = r < 0.3 ? '#ffd98a' : r < 0.62 ? '#33465c' : '#71879c'
+        ctx.fillStyle = r < lit ? '#ffd98a' : r < lit + 0.32 ? '#26313f' : '#5a6c80'
         ctx.fillRect(x * cw + 3, y * ch + 4, cw - 6, ch - 8)
       }
     }

@@ -46,8 +46,8 @@ function buatDaftarGedung() {
 
 function Buildings() {
   const items = useMemo(() => {
-    const bases = ['#8fa3b5', '#b3a189', '#7e93a8']
-    const facades = bases.map((b, i) => buildingTexture(b, i + 3))
+    const bases = ['#5f7082', '#6e5c48', '#4e6076']
+    const facades = bases.map((b, i) => buildingTexture(b, i + 3, 0.5))
     const topMat = new THREE.MeshStandardMaterial({ color: '#66707c', roughness: 1 })
     return buatDaftarGedung().map((g) => {
       const tex = facades[g.v].clone()
@@ -106,7 +106,7 @@ function StreetLamp({ position }) {
       </mesh>
       <mesh position={[0, 3.52, -0.68]}>
         <boxGeometry args={[0.3, 0.07, 0.16]} />
-        <meshStandardMaterial color="#2f3338" emissive="#ffedb8" emissiveIntensity={0.35} />
+        <meshStandardMaterial color="#2f3338" emissive="#ffedb8" emissiveIntensity={1.5} />
       </mesh>
     </group>
   )
@@ -220,7 +220,7 @@ function Clouds({ playing }) {
           ].map(([x, y, z, r], j) => (
             <mesh key={j} position={[x, y, z]} scale={[1, 0.45, 1]}>
               <sphereGeometry args={[r, 12, 9]} />
-              <meshStandardMaterial color="#ffffff" roughness={1} emissive="#e8f0f7" emissiveIntensity={0.35} />
+              <meshStandardMaterial color="#93a5c0" roughness={1} emissive="#4d6076" emissiveIntensity={0.4} />
             </mesh>
           ))}
         </group>
@@ -237,17 +237,17 @@ export default function OutsideWorld({ playing = true }) {
       {/* tanah dasar kota */}
       <mesh position={[0, -0.03, -20]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[180, 130]} />
-        <meshStandardMaterial color="#a79c86" roughness={1} />
+        <meshStandardMaterial color="#5d564c" roughness={1} />
       </mesh>
       {/* trotoar di depan kantor */}
       <mesh position={[0, 0.004, -7.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[90, 1.6]} />
-        <meshStandardMaterial color="#cfc2ab" roughness={1} />
+        <meshStandardMaterial color="#8d8271" roughness={1} />
       </mesh>
       {/* jalan raya dua arah */}
       <mesh position={[0, 0.002, -11]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[90, 4.8]} />
-        <meshStandardMaterial color="#41464c" roughness={1} />
+        <meshStandardMaterial color="#2f3338" roughness={1} />
       </mesh>
       {/* garis tengah jalan (putus-putus) */}
       {Array.from({ length: 30 }, (_, i) => -43.5 + i * 3).map((x) => (
@@ -259,7 +259,7 @@ export default function OutsideWorld({ playing = true }) {
       {/* jalur hijau di seberang jalan */}
       <mesh position={[0, 0.004, -14.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[90, 2.8]} />
-        <meshStandardMaterial color="#7d9b63" roughness={1} />
+        <meshStandardMaterial color="#47603c" roughness={1} />
       </mesh>
 
       <Buildings />

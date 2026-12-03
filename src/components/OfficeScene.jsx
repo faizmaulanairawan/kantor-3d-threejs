@@ -7,7 +7,7 @@ import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
 import OutsideWorld from './Outside.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
-const WALL = '#e9e1cf'
+const WALL = '#33363b'
 
 function BackWallWithWindows() {
   const pillars = [-9.75, -6.7, -3.35, 0, 3.35, 6.7, 9.75]
@@ -46,7 +46,7 @@ function LeftWallDecor() {
     <group>
       <mesh position={[-10, 2.1, 0]} receiveShadow castShadow>
         <boxGeometry args={[0.25, 4.2, 14]} />
-        <meshStandardMaterial color="#ded2ba" roughness={0.95} />
+        <meshStandardMaterial color="#2e3138" roughness={0.95} />
       </mesh>
       {/* papan tulis */}
       <group position={[-9.85, 2.1, -3.4]} rotation={[0, Math.PI / 2, 0]}>
@@ -138,15 +138,16 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
   const wood = useMemo(() => woodTexture(), [])
   return (
     <>
-      <color attach="background" args={['#b9d2e4']} />
-      <fog attach="fog" args={['#cfdde8', 34, 78]} />
+      <color attach="background" args={['#10131a']} />
+      <fog attach="fog" args={['#1d2534', 30, 85]} />
 
-      {/* cahaya */}
-      <hemisphereLight args={['#eaf2ff', '#8a6f4d', 0.85]} />
-      <ambientLight intensity={0.35} />
+      {/* cahaya senja dramatis ala diorama */}
+      <hemisphereLight args={['#8fa5c8', '#4a3a28', 0.55]} />
+      <ambientLight intensity={0.22} />
       <directionalLight
-        position={[7, 11, 5]}
-        intensity={1.6}
+        position={[-6, 10, -7]}
+        intensity={1.5}
+        color="#ffb26b"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-13}
@@ -156,9 +157,15 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
         shadow-camera-far={32}
         shadow-bias={-0.0004}
       />
-      <pointLight position={[-4, 3.1, -2]} intensity={14} distance={13} color="#ffd9a0" />
-      <pointLight position={[5, 3.1, 2]} intensity={12} distance={13} color="#ffe4bb" />
+      <pointLight position={[-4, 3.1, -2]} intensity={18} distance={13} color="#ffd9a0" />
+      <pointLight position={[5, 3.1, 2]} intensity={16} distance={13} color="#ffe4bb" />
+      <pointLight position={[0, 3.0, 4.6]} intensity={10} distance={11} color="#ffdcb0" />
 
+      {/* pondasi/alas model diorama */}
+      <mesh position={[0, -0.102, 0]}>
+        <boxGeometry args={[20.4, 0.18, 14.4]} />
+        <meshStandardMaterial color="#141519" roughness={0.9} />
+      </mesh>
       {/* lantai kayu + karpet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[20, 14]} />
