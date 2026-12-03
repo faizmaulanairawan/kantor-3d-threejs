@@ -203,21 +203,31 @@ export default function App() {
       createdAt: new Date().toISOString(),
     }
     setTasks((ts) => [task, ...ts])
-    try {
-      const res = await fetch('/api/task', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ agentKey: agent.agentKey, instruction }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.result) throw new Error(data.error || 'Server tidak merespons.')
-      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'rengse', result: data.result } : t)))
-      rayakan(agent.id)
-      return data.result
-    } catch (e) {
-      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'gagal', result: '❌ ' + e.message } : t)))
-      throw e
+    let lastError = null
+    // Maksimal 2 percobaan: kegagalan sementara di server AI (5xx / jaringan) dicoba sekali lagi.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch('/api/task', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ agentKey: agent.agentKey, instruction }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data.result) {
+          const err = new Error(data.error || 'Server tidak merespons.')
+          err.transient = res.status >= 500 || !data.error
+          throw err
+        }
+        setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'rengse', result: data.result } : t)))
+        rayakan(agent.id)
+        return data.result
+      } catch (e) {
+        lastError = e
+        if (e.transient === false || attempt === 1) break
+      }
     }
+    setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'gagal', result: '❌ ' + lastError.message } : t)))
+    throw lastError
   }
 
   /* Jalankan proyek tim: 6 tahap berurutan, hasil tiap tahap diteruskan ke tahap berikutnya. */
