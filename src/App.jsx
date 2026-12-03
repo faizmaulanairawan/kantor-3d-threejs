@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import OfficeScene from './components/OfficeScene.jsx'
+import { WORKSTATIONS } from './data.js'
 
 const PRESETS = {
   umum: { label: 'Tampak Umum', pos: [11.5, 8, 12.5], target: [0, 0.7, -0.5] },
@@ -58,6 +59,39 @@ const btnStyle = (active) => ({
   boxShadow: '0 3px 10px rgba(74, 46, 20, 0.18)',
 })
 
+/* ===== Proyek Tim: satu proyek besar dikerjakan bersama sesuai keahlian ===== */
+const TAHAP_PROYEK = [
+  { agentKey: 'riset', peran: 'Riset' },
+  { agentKey: 'perencana', peran: 'Perencanaan' },
+  { agentKey: 'penulis', peran: 'Konten & Teks' },
+  { agentKey: 'devweb', peran: 'Front End' },
+  { agentKey: 'devandroid', peran: 'Back End & Data' },
+  { agentKey: 'analis', peran: 'Pengujian & Evaluasi' },
+]
+const agenDariKey = (key) => WORKSTATIONS.find((w) => w.agentKey === key)
+const ringkas = (t, n = 900) => (t && t.length > n ? t.slice(0, n) + '…' : t || '')
+
+function promptTahap(i, instr, prev) {
+  const konteks = prev
+    .map((p) => `--- Hasil tahap ${p.peran} (${p.oleh}) ---\n${ringkas(p.hasil)}`)
+    .join('\n\n')
+  const dasar = `Proyek tim: "${instr}"\n\n${konteks}\n\nTugasmu sekarang: `
+  switch (i) {
+    case 0:
+      return `Proyek tim: "${instr}"\n\nTugasmu: lakukan RISET untuk proyek ini — target pengguna, kebutuhan utama, fitur yang relevan dari referensi sejenis, dan hal yang perlu dihindari. Tulis ringkas dan terstruktur.`
+    case 1:
+      return dasar + 'buat RENCANA proyek berdasarkan hasil riset di atas: struktur/fitur utama, alur penggunaan, dan langkah pengerjaan.'
+    case 2:
+      return dasar + 'tulis KONTEN/teks untuk proyek ini berdasarkan rencana di atas: judul utama, teks tiap bagian, dan ajakan (CTA).'
+    case 3:
+      return dasar + 'bangun FRONT END-nya: tulis kode HTML/CSS/JavaScript satu file yang menerapkan rencana dan konten di atas.'
+    case 4:
+      return dasar + 'rancang BACK END & DATA untuk proyek ini: daftar endpoint API, struktur data, dan contoh kode (server/validasi) yang mendukung front end di atas.'
+    default:
+      return dasar + 'lakukan PENGUJIAN & EVALUASI akhir: checklist pengujian, risiko atau kelemahan yang kamu temukan dari hasil tahap-tahap di atas, dan rekomendasi apakah proyek siap dirilis.'
+  }
+}
+
 const LS_KEY = 'kantor3d-tugas-v1'
 
 function loadTasks() {
@@ -80,6 +114,9 @@ export default function App() {
   const [tasks, setTasks] = useState(loadTasks)
   const [draft, setDraft] = useState('')
   const [showResults, setShowResults] = useState(false)
+  const [showProyek, setShowProyek] = useState(false)
+  const [proyekDraft, setProyekDraft] = useState('')
+  const [proyek, setProyek] = useState(null) // { instruksi, berjalan, tahap: [{agentKey, peran, status}] }
   const [openTaskId, setOpenTaskId] = useState(null)
   const [celebrate, setCelebrate] = useState({}) // agentId -> waktu selesai
   const timers = useRef({})
@@ -152,6 +189,75 @@ export default function App() {
     }
   }
 
+  /* Panggil satu agen sungguhan lewat server; hasilnya masuk daftar Hasil Pekerjaan. */
+  const panggilAgen = async (agent, instruction, label) => {
+    const task = {
+      id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      agentId: agent.id,
+      agentKey: agent.agentKey,
+      agentName: agent.name,
+      role: agent.role,
+      instruction: label,
+      status: 'jalan',
+      result: '',
+      createdAt: new Date().toISOString(),
+    }
+    setTasks((ts) => [task, ...ts])
+    try {
+      const res = await fetch('/api/task', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ agentKey: agent.agentKey, instruction }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.result) throw new Error(data.error || 'Server tidak merespons.')
+      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'rengse', result: data.result } : t)))
+      rayakan(agent.id)
+      return data.result
+    } catch (e) {
+      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'gagal', result: '❌ ' + e.message } : t)))
+      throw e
+    }
+  }
+
+  /* Jalankan proyek tim: 6 tahap berurutan, hasil tiap tahap diteruskan ke tahap berikutnya. */
+  const runProyek = async () => {
+    const instr = proyekDraft.trim()
+    if (instr.length < 5 || proyek?.berjalan) return
+    setProyek({ instruksi: instr, berjalan: true, tahap: TAHAP_PROYEK.map((t) => ({ ...t, status: 'menunggu' })) })
+    const hasil = []
+    for (let i = 0; i < TAHAP_PROYEK.length; i++) {
+      const { agentKey, peran } = TAHAP_PROYEK[i]
+      const agent = agenDariKey(agentKey)
+      setProyek((p) => ({ ...p, tahap: p.tahap.map((t, j) => (j === i ? { ...t, status: 'jalan' } : t)) }))
+      try {
+        const result = await panggilAgen(agent, promptTahap(i, instr, hasil), `🤝 Proyek Tim — ${peran}: ${instr}`)
+        hasil.push({ peran, oleh: agent.name, hasil: result })
+        setProyek((p) => ({ ...p, tahap: p.tahap.map((t, j) => (j === i ? { ...t, status: 'rengse' } : t)) }))
+      } catch (e) {
+        hasil.push({ peran, oleh: agent.name, hasil: `(Tahap ini gagal dijalankan: ${e.message})` })
+        setProyek((p) => ({ ...p, tahap: p.tahap.map((t, j) => (j === i ? { ...t, status: 'gagal' } : t)) }))
+      }
+    }
+    const gabungan = hasil.map((h) => `===== ${h.peran} — ${h.oleh} =====\n${h.hasil}`).join('\n\n')
+    setTasks((ts) => [
+      {
+        id: 't' + Date.now().toString(36) + 'tim',
+        agentId: 'tim',
+        agentKey: 'tim',
+        agentName: '🤝 Tim Kantor',
+        role: 'Proyek Bersama',
+        instruction: instr,
+        status: 'rengse',
+        result: gabungan,
+        createdAt: new Date().toISOString(),
+      },
+      ...ts,
+    ])
+    setProyek((p) => ({ ...p, berjalan: false }))
+    setProyekDraft('')
+  }
+
   const deleteTask = (id) => setTasks((ts) => ts.filter((t) => t.id !== id))
   const copyResult = (text) => {
     if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {})
@@ -200,8 +306,9 @@ export default function App() {
           </div>
         </div>
         <div style={{ padding: '10px 16px 13px', fontSize: 12.5, color: '#6b5138', lineHeight: 1.5 }}>
-          Enam agen AI di meja kerja bisa diberi <b>tugas sungguhan</b>. Klik agennya, tulis
-          perintahnya, lalu lihat hasilnya di daftar Hasil Pekerjaan.
+          Enam agen AI di meja kerja bisa diberi <b>tugas sungguhan</b> — satu per satu,
+          atau jalankan <b>🤝 Proyek Tim</b> supaya satu proyek besar dikerjakan bersama-sama
+          sesuai keahlian masing-masing.
         </div>
       </div>
 
@@ -210,7 +317,10 @@ export default function App() {
         <button style={btnStyle(!playing)} onClick={() => setPlaying((p) => !p)}>
           {playing ? '⏸ Jeda Animasi' : '▶ Putar Animasi'}
         </button>
-        <button style={btnStyle(showResults)} onClick={() => setShowResults((s) => !s)}>
+        <button style={btnStyle(showProyek)} onClick={() => { setShowProyek((s) => !s); setShowResults(false) }}>
+          🤝 Proyek Tim{proyek?.berjalan ? ' · berjalan…' : ''}
+        </button>
+        <button style={btnStyle(showResults)} onClick={() => { setShowResults((s) => !s); setShowProyek(false) }}>
           📋 Hasil Pekerjaan ({tasks.length}){runningCount ? ` · ${runningCount} berjalan` : ''}
         </button>
         {Object.entries(PRESETS).map(([key, p]) => (
@@ -269,6 +379,80 @@ export default function App() {
                 )}
               </div>
             ))
+          )}
+        </div>
+      )}
+
+      {/* Panel Proyek Tim */}
+      {showProyek && (
+        <div style={{ ...panelStyle, position: 'absolute', top: 64, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>🤝 Proyek Tim</div>
+            <button onClick={() => setShowProyek(false)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup proyek tim">✕</button>
+          </div>
+          <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 6, lineHeight: 1.55 }}>
+            Tulis <b>satu proyek besar</b> — tim akan membaginya sendiri sesuai keahlian dan
+            mengerjakannya berurutan: <b>Bimo</b> riset → <b>Raka</b> merencanakan →{' '}
+            <b>Sinta</b> menulis konten → <b>Galih</b> front end → <b>Nadia</b> back end &amp;
+            data → <b>Dewi</b> menguji &amp; mengevaluasi. Hasil tiap tahap diteruskan ke
+            tahap berikutnya.
+          </div>
+          {proyek && (
+            <div style={{ marginTop: 10 }}>
+              <div style={{ fontSize: 12.5, color: '#8a6f52' }}>Proyek: “{proyek.instruksi}”</div>
+              {proyek.tahap.map((t, i) => {
+                const a = agenDariKey(t.agentKey)
+                return (
+                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', background: '#fff', border: '1px solid rgba(176,124,74,0.3)', borderRadius: 10, marginTop: 7, padding: '8px 11px', fontSize: 13 }}>
+                    <span>{t.status === 'rengse' ? '✅' : t.status === 'jalan' ? '⏳' : t.status === 'gagal' ? '❌' : '⚪'}</span>
+                    <span>
+                      <b>{a?.name}</b> · {t.peran}
+                      {t.status === 'jalan' && <span style={{ color: '#a87b0a', fontWeight: 600 }}> — sedang dikerjakan…</span>}
+                    </span>
+                  </div>
+                )
+              })}
+              {!proyek.berjalan && (
+                <div style={{ fontSize: 12, color: '#6b5138', marginTop: 9, lineHeight: 1.55 }}>
+                  ✔ Proyek selesai. Hasil gabungan seluruh tahap tersimpan di 📋 Hasil
+                  Pekerjaan (entri “🤝 Tim Kantor”), dan hasil tiap tahap juga ada di sana.
+                </div>
+              )}
+            </div>
+          )}
+          {!proyek?.berjalan && (
+            <>
+              <textarea
+                value={proyekDraft}
+                onChange={(e) => setProyekDraft(e.target.value)}
+                placeholder="Contoh: Buat website pemesanan online untuk kedai kopi…"
+                rows={3}
+                maxLength={1000}
+                style={{
+                  width: '100%', boxSizing: 'border-box', marginTop: 10, borderRadius: 12,
+                  border: '1.5px solid rgba(176,124,74,0.5)', background: '#fff',
+                  color: '#3a2a1c', padding: '9px 11px', fontSize: 13, fontFamily: 'system-ui, sans-serif', resize: 'vertical',
+                }}
+              />
+              <button
+                onClick={runProyek}
+                disabled={proyekDraft.trim().length < 5}
+                style={{
+                  width: '100%', marginTop: 9, padding: '11px 13px', borderRadius: 12, border: 'none',
+                  background: 'linear-gradient(135deg, #d2691e, #b44a12)', color: '#fff',
+                  fontSize: 14, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
+                  boxShadow: '0 4px 14px rgba(180, 74, 18, 0.35)',
+                  opacity: proyekDraft.trim().length < 5 ? 0.5 : 1,
+                  cursor: proyekDraft.trim().length < 5 ? 'not-allowed' : 'pointer',
+                }}
+              >
+                🚀 Jalankan Proyek Tim
+              </button>
+              <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
+                Enam tahap dijalankan berurutan oleh AI sungguhan — bisa memakan waktu
+                beberapa menit. Agen yang sedang bekerja akan mengetik di mejanya.
+              </div>
+            </>
           )}
         </div>
       )}
