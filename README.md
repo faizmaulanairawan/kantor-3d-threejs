@@ -105,3 +105,11 @@ Kemudian cek: `curl -s -o /dev/null -w "%{http_code}" http://localhost:5173`
 - `dpr` dibatasi maksimum 1.75 dan shadow map 1024 agar ringan di mesin tanpa GPU.
 - Bundle JS produksi ~1,16 MB (gzip ~322 KB) — peringatan ukuran chunk dari Vite
   wajar untuk aplikasi Three.js dan tidak memengaruhi fungsi.
+
+## Website (Cloudflare Pages)
+
+Proyek ini di-deploy otomatis ke Cloudflare Pages dari branch `main`:
+
+- Website: https://kantor-3d-threejs.pages.dev
+- Build command: `npm run build`
+- Output: `dist`
