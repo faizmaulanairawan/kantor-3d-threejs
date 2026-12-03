@@ -264,13 +264,13 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       <Aquarium position={[-3.4, 0, 6.3]} rotationY={0.06} />
       <TrophyShelf position={[9.5, 0, 0.9]} rotationY={-Math.PI / 2} />
       <BeanBag position={[6.2, 0, 6.2]} color="#588157" />
-      <BeanBag position={[5.35, 0, 5.15]} color="#33658a" />
+      <BeanBag position={[4.15, 0, 5.8]} color="#33658a" />
       <FilingCabinet position={[-9.55, 0, 3.4]} rotationY={Math.PI / 2} />
       <FilingCabinet position={[-9.55, 0, 4.45]} rotationY={Math.PI / 2} />
       <PrinterStation position={[-9.45, 0, 0.6]} rotationY={Math.PI / 2} />
       <Bookshelf position={[9.5, 0, -4.4]} rotationY={-Math.PI / 2} />
       <WallTV position={[9.86, 2.2, -0.9]} rotationY={-Math.PI / 2} />
-      <CoffeeStation position={[9.0, 0, 6.35]} rotationY={-0.65} />
+      <CoffeeStation position={[5.2, 0, 6.45]} rotationY={Math.PI} />
       <WaterDispenser position={[-9.35, 0, 6.15]} rotationY={0.45} />
       <Plant position={[-9.2, 0, -6.2]} />
       <Plant position={[9.3, 0, -6.2]} scale={1.15} />

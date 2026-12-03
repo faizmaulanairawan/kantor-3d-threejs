@@ -107,7 +107,7 @@ export const STANDERS = [
     id: 'kopi', kind: 'agen', name: 'Bagas Wicaksono', role: 'Quality Assurance',
     status: 'Sedang istirahat minum kopi di sudut kopi',
     shirt: '#7f5539', pants: '#22303a', skin: '#c68863', hairColor: '#17120e',
-    armMode: 'cup', position: [8.35, 0, 5.15], rotationY: 0.8,
+    armMode: 'cup', position: [5.2, 0, 5.5], rotationY: 0,
   },
 ]
 
