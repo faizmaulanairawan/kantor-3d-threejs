@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { woodTexture, whiteboardTexture, posterTexture } from '../textures.js'
 import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, BeanBag, Chandelier, Aquarium, TrophyShelf, LuxuryArmchair, GlassCoffeeTable, GoldFloorLamp } from './Furniture.jsx'
 import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
+import OutsideWorld from './Outside.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
 const WALL = '#e9e1cf'
@@ -32,17 +33,6 @@ function BackWallWithWindows() {
         <mesh key={x} position={[x, 1.95, -7]}>
           <planeGeometry args={[2.85, 2.3]} />
           <meshStandardMaterial color="#a9cade" transparent opacity={0.28} roughness={0.08} metalness={0.2} side={THREE.DoubleSide} />
-        </mesh>
-      ))}
-      {/* pintonan kota di luar */}
-      <mesh position={[0, 3.4, -14]}>
-        <planeGeometry args={[46, 13]} />
-        <meshBasicMaterial color="#c8dfec" />
-      </mesh>
-      {[-13, -9, -5.5, -1, 3, 6.5, 10, 13.5].map((x, i) => (
-        <mesh key={x} position={[x, 1.6, -11.5 - (i % 3)]}>
-          <boxGeometry args={[3, 3.6 + (i % 4) * 1.1, 2]} />
-          <meshStandardMaterial color={i % 2 ? '#8299ab' : '#93a9ba'} roughness={0.9} />
         </mesh>
       ))}
     </group>
@@ -148,8 +138,8 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
   const wood = useMemo(() => woodTexture(), [])
   return (
     <>
-      <color attach="background" args={['#aebfd0']} />
-      <fog attach="fog" args={['#b8c9d8', 30, 55]} />
+      <color attach="background" args={['#b9d2e4']} />
+      <fog attach="fog" args={['#cfdde8', 34, 78]} />
 
       {/* cahaya */}
       <hemisphereLight args={['#eaf2ff', '#8a6f4d', 0.85]} />
@@ -185,6 +175,8 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
 
       <BackWallWithWindows />
       <LeftWallDecor />
+      {/* lingkungan luar: langit, jalan + mobil, pohon, gedung kota */}
+      <OutsideWorld playing={playing} />
 
       {/* balok langit-langit + lampu gantung */}
       {[-4, 0, 4].map((z) => (

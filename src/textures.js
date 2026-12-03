@@ -101,6 +101,47 @@ export function ultraTexture(flipped = false) {
   })
 }
 
+/** Langit gradasi (untuk kubah langit di luar kantor) */
+export function skyTexture() {
+  return canvasTexture(64, 512, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h)
+    g.addColorStop(0, '#5f9fd8')
+    g.addColorStop(0.38, '#9dc4e6')
+    g.addColorStop(0.52, '#d9ecf5')
+    g.addColorStop(0.58, '#f7e3ba')
+    g.addColorStop(0.64, '#cdb894')
+    g.addColorStop(1, '#a08b6d')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+  })
+}
+
+/** Fasad gedung perkotaan: grid jendela, sebagian menyala */
+export function buildingTexture(base = '#8fa3b5', seed = 1) {
+  let s = seed * 7919 + 13
+  const rnd = () => {
+    s = (s * 16807) % 2147483647
+    return s / 2147483647
+  }
+  return canvasTexture(128, 256, (ctx, w, h) => {
+    ctx.fillStyle = base
+    ctx.fillRect(0, 0, w, h)
+    const cols = 6
+    const rows = 12
+    const cw = w / cols
+    const ch = h / rows
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const r = rnd()
+        ctx.fillStyle = r < 0.3 ? '#ffd98a' : r < 0.62 ? '#33465c' : '#71879c'
+        ctx.fillRect(x * cw + 3, y * ch + 4, cw - 6, ch - 8)
+      }
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'
+    ctx.fillRect(0, 0, w, 5)
+  })
+}
+
 /** Papan tulis rapat */
 export function whiteboardTexture() {
   return canvasTexture(512, 320, (ctx, w, h) => {
