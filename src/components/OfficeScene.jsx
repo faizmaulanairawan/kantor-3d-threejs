@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
-import { woodTexture, whiteboardTexture, posterTexture, signTexture } from '../textures.js'
-import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, BeanBag } from './Furniture.jsx'
+import { woodTexture, whiteboardTexture, posterTexture } from '../textures.js'
+import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, BeanBag, Chandelier, Aquarium, TrophyShelf, LuxuryArmchair, GlassCoffeeTable, GoldFloorLamp } from './Furniture.jsx'
 import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
@@ -144,22 +144,6 @@ function MeetingCorner() {
   )
 }
 
-function WallSign() {
-  const sign = useMemo(() => signTexture(), [])
-  return (
-    <group position={[0, 3.62, -6.84]}>
-      <mesh castShadow>
-        <boxGeometry args={[5.7, 1.45, 0.08]} />
-        <meshStandardMaterial color="#3a2817" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 0, 0.05]}>
-        <planeGeometry args={[5.5, 1.35]} />
-        <meshBasicMaterial map={sign} toneMapped={false} />
-      </mesh>
-    </group>
-  )
-}
-
 export default function OfficeScene({ playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
   const wood = useMemo(() => woodTexture(), [])
   return (
@@ -265,13 +249,20 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       ))}
 
       {/* perabot tambahan */}
-      <WallSign />
       <MeetingCorner />
+      <Chandelier position={[0, 3.45, 1.2]} />
       <Sofa position={[8.4, 0, 5.4]} rotationY={2.35} />
-      <mesh position={[7.1, 0, 3.9]} rotation={[0, 2.35, 0]} castShadow>
-        <boxGeometry args={[1, 0.08, 0.55]} />
-        <meshStandardMaterial color="#5c4a36" roughness={0.6} />
+      {/* karpet mewah di area santai */}
+      <mesh position={[7.5, 0.012, 4.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[5.2, 3.6]} />
+        <meshStandardMaterial color="#6e2434" roughness={1} />
       </mesh>
+      <GlassCoffeeTable position={[7.1, 0, 3.9]} rotationY={2.35} />
+      <LuxuryArmchair position={[5.9, 0, 3.3]} rotationY={2.5} />
+      <LuxuryArmchair position={[8.3, 0, 2.6]} rotationY={2.9} />
+      <GoldFloorLamp position={[9.35, 0, 3.1]} />
+      <Aquarium position={[-3.4, 0, 6.3]} rotationY={0.06} />
+      <TrophyShelf position={[9.5, 0, 0.9]} rotationY={-Math.PI / 2} />
       <BeanBag position={[6.2, 0, 6.2]} color="#588157" />
       <BeanBag position={[5.35, 0, 5.15]} color="#33658a" />
       <FilingCabinet position={[-9.55, 0, 3.4]} rotationY={Math.PI / 2} />
