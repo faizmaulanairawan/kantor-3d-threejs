@@ -190,9 +190,18 @@ export function ErgonomicChair({ position = [0, 0, 0], rotationY = 0, color = '#
  * tepi-tepinya melengkung ke belakang — seperti monitor curved sungguhan.
  */
 function Monitor({ position, rotationY = 0, variant = 'code' }) {
-  const tex = useMemo(() => ultraTexture(variant === 'dash'), [variant])
+  const tex = useMemo(() => {
+    const t = ultraTexture(variant === 'dash')
+    // layar ditempo ti sisi jero silinder -> balikkeun tékstur sangkan teu mirrored
+    t.wrapS = THREE.RepeatWrapping
+    t.repeat.x = -1
+    return t
+  }, [variant])
   const R = 1.35 // radius kelengkungan
   const ARC = 1.02 // sudut busur layar (rad)
+  const D = 0.16 // jerona bagian tengah layar ti asal monitor
+  const CZ = R - D // puseur silinder aya di hareupeun panel (di sisi nu nongton)
+  const MULAI = Math.PI - ARC / 2 // busur di sisi jauh silinder -> melengkung MEMBUNGKUS pemakai (cekung)
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {/* kaki lebar + leher monitor gaming */}
@@ -200,25 +209,25 @@ function Monitor({ position, rotationY = 0, variant = 'code' }) {
         <boxGeometry args={[0.56, 0.035, 0.3]} />
         <meshStandardMaterial color="#0c0e11" roughness={0.3} metalness={0.3} />
       </mesh>
-      <mesh position={[0, 0.17, -0.13]} rotation={[0.18, 0, 0]} castShadow>
+      <mesh position={[0, 0.17, -0.19]} rotation={[0.18, 0, 0]} castShadow>
         <boxGeometry args={[0.09, 0.36, 0.06]} />
         <meshStandardMaterial color="#0c0e11" roughness={0.3} metalness={0.3} />
       </mesh>
       {/* panel melengkung */}
       <group position={[0, 0.52, 0]}>
         {/* rangka belakang */}
-        <mesh position={[0, 0, -R]} castShadow>
-          <cylinderGeometry args={[R + 0.022, R + 0.022, 0.6, 36, 1, true, -ARC / 2 - 0.03, ARC + 0.06]} />
+        <mesh position={[0, 0, CZ]} castShadow>
+          <cylinderGeometry args={[R + 0.022, R + 0.022, 0.6, 36, 1, true, MULAI - 0.03, ARC + 0.06]} />
           <meshStandardMaterial color={MAT.screenFrame} roughness={0.35} side={THREE.DoubleSide} />
         </mesh>
-        {/* layar menyala */}
-        <mesh position={[0, 0, -R]}>
-          <cylinderGeometry args={[R, R, 0.54, 36, 1, true, -ARC / 2, ARC]} />
-          <meshBasicMaterial map={tex} toneMapped={false} />
+        {/* layar menyala (sisi jero silinder nu nyanghareup ka pemakai) */}
+        <mesh position={[0, 0, CZ]}>
+          <cylinderGeometry args={[R, R, 0.54, 36, 1, true, MULAI, ARC]} />
+          <meshBasicMaterial map={tex} toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
         {/* strip cahaya di tepi bawah layar */}
-        <mesh position={[0, -0.285, -R]}>
-          <cylinderGeometry args={[R + 0.006, R + 0.006, 0.018, 36, 1, true, -ARC / 2, ARC]} />
+        <mesh position={[0, -0.285, CZ]}>
+          <cylinderGeometry args={[R + 0.006, R + 0.006, 0.018, 36, 1, true, MULAI, ARC]} />
           <meshBasicMaterial color="#ff5f9e" toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
       </group>
