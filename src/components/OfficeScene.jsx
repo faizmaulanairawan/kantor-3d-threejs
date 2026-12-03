@@ -251,19 +251,20 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       {/* perabot tambahan */}
       <MeetingCorner />
       <Chandelier position={[0, 3.45, 1.2]} />
-      <Sofa position={[8.4, 0, 5.4]} rotationY={2.35} />
+      {/* area santai disusun rapih: sofa nyanghareup ka dua kursi kulit, meja kaca di tengah */}
+      <Sofa position={[9.05, 0, 4.9]} rotationY={-Math.PI / 2} />
       {/* karpet mewah di area santai */}
       <mesh position={[7.5, 0.012, 4.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[5.2, 3.6]} />
         <meshStandardMaterial color="#6e2434" roughness={1} />
       </mesh>
-      <GlassCoffeeTable position={[7.1, 0, 3.9]} rotationY={2.35} />
-      <LuxuryArmchair position={[5.9, 0, 3.3]} rotationY={2.5} />
-      <LuxuryArmchair position={[8.3, 0, 2.6]} rotationY={2.9} />
-      <GoldFloorLamp position={[9.35, 0, 3.1]} />
+      <GlassCoffeeTable position={[7.6, 0, 4.9]} rotationY={0} />
+      <LuxuryArmchair position={[6.1, 0, 4.15]} rotationY={Math.PI / 2} />
+      <LuxuryArmchair position={[6.1, 0, 5.65]} rotationY={Math.PI / 2} />
+      <GoldFloorLamp position={[9.45, 0, 3.35]} />
       <Aquarium position={[-3.4, 0, 6.3]} rotationY={0.06} />
       <TrophyShelf position={[9.5, 0, 0.9]} rotationY={-Math.PI / 2} />
-      <BeanBag position={[6.2, 0, 6.2]} color="#588157" />
+      <BeanBag position={[6.9, 0, 6.5]} color="#588157" />
       <BeanBag position={[4.15, 0, 5.8]} color="#33658a" />
       <FilingCabinet position={[-9.55, 0, 3.4]} rotationY={Math.PI / 2} />
       <FilingCabinet position={[-9.55, 0, 4.45]} rotationY={Math.PI / 2} />
@@ -274,10 +275,10 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       <WaterDispenser position={[-9.35, 0, 6.15]} rotationY={0.45} />
       <Plant position={[-9.2, 0, -6.2]} />
       <Plant position={[9.3, 0, -6.2]} scale={1.15} />
-      <Plant position={[9.4, 0, 1.4]} scale={0.9} />
+      <Plant position={[9.4, 0, 6.55]} scale={0.9} />
       <Plant position={[-4.6, 0, 6.2]} scale={0.85} />
       <Plant position={[3.4, 0, -6.3]} scale={0.8} />
-      <Plant position={[9.35, 0, 3.3]} scale={0.95} />
+      <Plant position={[9.35, 0, 2.5]} scale={0.95} />
       <Plant position={[-9.3, 0, -1.9]} scale={0.9} />
 
       <ContactShadows position={[0, 0.02, 0]} scale={24} far={3.2} blur={2.6} opacity={0.28} resolution={512} />
