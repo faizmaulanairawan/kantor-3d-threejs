@@ -88,6 +88,19 @@ export function screenTexture(variant = 'code') {
   })
 }
 
+/** Layar ultrawide: dua tampilan berdampingan (kode + dasbor) */
+export function ultraTexture(flipped = false) {
+  const code = screenTexture('code').image
+  const dash = screenTexture('dash').image
+  return canvasTexture(512, 160, (ctx, w, h) => {
+    const [a, b] = flipped ? [dash, code] : [code, dash]
+    ctx.drawImage(a, 0, 0, w / 2, h)
+    ctx.drawImage(b, w / 2, 0, w / 2, h)
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'
+    ctx.fillRect(w / 2 - 1, 0, 2, h)
+  })
+}
+
 /** Papan tulis rapat */
 export function whiteboardTexture() {
   return canvasTexture(512, 320, (ctx, w, h) => {

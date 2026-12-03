@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { screenTexture } from '../textures.js'
+import { screenTexture, ultraTexture } from '../textures.js'
 
 const MAT = {
   deskTop: '#b08954',
@@ -184,26 +184,42 @@ export function ErgonomicChair({ position = [0, 0, 0], rotationY = 0, color = '#
   )
 }
 
-function Monitor({ position, rotationY = 0, variant = 'code', tilt = -0.06 }) {
-  const tex = useMemo(() => screenTexture(variant), [variant])
+/**
+ * Monitor gaming ultrawide MELENGKUNG (curved).
+ * Layar dibuat dari potongan silinder: bagian tengah paling dekat ke pemakai,
+ * tepi-tepinya melengkung ke belakang — seperti monitor curved sungguhan.
+ */
+function Monitor({ position, rotationY = 0, variant = 'code' }) {
+  const tex = useMemo(() => ultraTexture(variant === 'dash'), [variant])
+  const R = 1.35 // radius kelengkungan
+  const ARC = 1.02 // sudut busur layar (rad)
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.16, 0.03]} castShadow>
-        <boxGeometry args={[0.07, 0.32, 0.05]} />
-        <meshStandardMaterial color={MAT.black} />
+      {/* kaki lebar + leher monitor gaming */}
+      <mesh position={[0, 0.02, -0.04]} castShadow>
+        <boxGeometry args={[0.56, 0.035, 0.3]} />
+        <meshStandardMaterial color="#0c0e11" roughness={0.3} metalness={0.3} />
       </mesh>
-      <mesh position={[0, 0.03, 0.06]}>
-        <boxGeometry args={[0.3, 0.03, 0.18]} />
-        <meshStandardMaterial color={MAT.black} />
+      <mesh position={[0, 0.17, -0.13]} rotation={[0.18, 0, 0]} castShadow>
+        <boxGeometry args={[0.09, 0.36, 0.06]} />
+        <meshStandardMaterial color="#0c0e11" roughness={0.3} metalness={0.3} />
       </mesh>
-      <group position={[0, 0.48, 0]} rotation={[tilt, 0, 0]}>
-        <mesh castShadow>
-          <boxGeometry args={[0.86, 0.52, 0.04]} />
-          <meshStandardMaterial color={MAT.screenFrame} roughness={0.35} />
+      {/* panel melengkung */}
+      <group position={[0, 0.52, 0]}>
+        {/* rangka belakang */}
+        <mesh position={[0, 0, -R]} castShadow>
+          <cylinderGeometry args={[R + 0.022, R + 0.022, 0.6, 36, 1, true, -ARC / 2 - 0.03, ARC + 0.06]} />
+          <meshStandardMaterial color={MAT.screenFrame} roughness={0.35} side={THREE.DoubleSide} />
         </mesh>
-        <mesh position={[0, 0, 0.025]}>
-          <planeGeometry args={[0.8, 0.46]} />
+        {/* layar menyala */}
+        <mesh position={[0, 0, -R]}>
+          <cylinderGeometry args={[R, R, 0.54, 36, 1, true, -ARC / 2, ARC]} />
           <meshBasicMaterial map={tex} toneMapped={false} />
+        </mesh>
+        {/* strip cahaya di tepi bawah layar */}
+        <mesh position={[0, -0.285, -R]}>
+          <cylinderGeometry args={[R + 0.006, R + 0.006, 0.018, 36, 1, true, -ARC / 2, ARC]} />
+          <meshBasicMaterial color="#ff5f9e" toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
       </group>
     </group>
@@ -256,9 +272,8 @@ export function Workstation({
             <meshStandardMaterial color="#c9ccd1" metalness={0.6} roughness={0.35} />
           </mesh>
         ))}
-        {/* komputer gaming: monitor, keyboard RGB, mouse, tower PC kipas RGB */}
-        <Monitor position={[-0.25, 0.78, -0.28]} variant={variant} />
-        <Monitor position={[0.52, 0.78, -0.24]} rotationY={-0.28} variant={variant === 'code' ? 'dash' : 'code'} />
+        {/* komputer gaming: satu monitor ultrawide melengkung, keyboard RGB, mouse, tower PC kipas RGB */}
+        <Monitor position={[0, 0.78, -0.3]} variant={variant} />
         {/* mousepad besar */}
         <mesh position={[0.08, 0.782, 0.1]}>
           <boxGeometry args={[1.05, 0.012, 0.42]} />

@@ -337,7 +337,7 @@ export default function App() {
               <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
                 {selected.kind === 'agen'
                   ? 'Staf pendukung kantor — tidak menerima tugas AI. Yang bisa diberi tugas adalah 6 agen di meja kerja.'
-                  : 'Stasiun kerja — meja, dua monitor, dan kursi ergonomis.'}
+                  : 'Stasiun kerja — meja gaming, monitor ultrawide melengkung, dan kursi gaming.'}
               </div>
             )}
           </>
