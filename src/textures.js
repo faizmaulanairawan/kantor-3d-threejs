@@ -1,0 +1,137 @@
+import * as THREE from 'three'
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')
+  draw(ctx, w, h)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}
+
+/** Lantai papan kayu prosedural */
+export function woodTexture() {
+  const tex = canvasTexture(512, 512, (ctx, w, h) => {
+    const browns = ['#9a6b43', '#8f6238', '#a4744a', '#96683f', '#855c33']
+    const rows = 6
+    const rh = h / rows
+    for (let r = 0; r < rows; r++) {
+      ctx.fillStyle = browns[r % browns.length]
+      ctx.fillRect(0, r * rh, w, rh)
+      // serat kayu
+      ctx.strokeStyle = 'rgba(70,45,20,0.25)'
+      for (let i = 0; i < 14; i++) {
+        ctx.beginPath()
+        const y = r * rh + Math.random() * rh
+        ctx.moveTo(0, y)
+        ctx.bezierCurveTo(w * 0.3, y + 3, w * 0.7, y - 3, w, y)
+        ctx.stroke()
+      }
+      // sambungan papan
+      ctx.fillStyle = 'rgba(50,30,12,0.55)'
+      ctx.fillRect(0, r * rh, w, 2)
+      const joint = ((r * 197) % 380) + 40
+      ctx.fillRect(joint, r * rh, 2, rh)
+    }
+  })
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(5, 3.5)
+  return tex
+}
+
+/** Layar monitor: kode atau dasbor */
+export function screenTexture(variant = 'code') {
+  return canvasTexture(256, 160, (ctx, w, h) => {
+    ctx.fillStyle = '#0d1522'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#1b2a42'
+    ctx.fillRect(0, 0, w, 18)
+    ;['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => {
+      ctx.fillStyle = col
+      ctx.beginPath()
+      ctx.arc(12 + i * 14, 9, 4, 0, Math.PI * 2)
+      ctx.fill()
+    })
+    if (variant === 'dash') {
+      ctx.fillStyle = '#22365a'
+      ctx.fillRect(10, 26, 110, 52)
+      ctx.fillRect(130, 26, 116, 52)
+      const bars = [26, 44, 34, 58, 48, 66]
+      bars.forEach((b, i) => {
+        ctx.fillStyle = ['#4cc9f0', '#80ed99', '#ffd166'][i % 3]
+        ctx.fillRect(18 + i * 17, 74 - b * 0.62, 11, b * 0.62)
+      })
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = i % 2 ? '#33507e' : '#2a4470'
+        ctx.fillRect(10, 90 + i * 13, w - 20, 8)
+      }
+    } else {
+      const colors = ['#7ee787', '#79c0ff', '#ffa657', '#d2a8ff', '#a5d6ff']
+      let y = 28
+      let indent = 0
+      for (let i = 0; i < 11; i++) {
+        indent = [0, 1, 1, 2, 1, 0, 1, 2, 2, 1, 0][i]
+        let x = 12 + indent * 16
+        const segs = 2 + (i % 3)
+        for (let s = 0; s < segs; s++) {
+          const len = 22 + ((i * 37 + s * 53) % 46)
+          ctx.fillStyle = colors[(i + s) % colors.length]
+          ctx.fillRect(x, y, len, 6)
+          x += len + 8
+        }
+        y += 12
+      }
+    }
+  })
+}
+
+/** Papan tulis rapat */
+export function whiteboardTexture() {
+  return canvasTexture(512, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#f7fafc'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#1f3a5f'
+    ctx.font = 'bold 30px sans-serif'
+    ctx.fillText('SPRINT MINGGU INI', 28, 46)
+    ctx.strokeStyle = '#2b6cb0'
+    ctx.lineWidth = 3
+    const cols = ['TUGAS', 'PROSES', 'RÉNGSÉ']
+    cols.forEach((t, i) => {
+      const x = 28 + i * 158
+      ctx.strokeRect(x, 70, 140, 210)
+      ctx.fillStyle = '#2b6cb0'
+      ctx.font = 'bold 17px sans-serif'
+      ctx.fillText(t, x + 12, 96)
+      for (let j = 0; j < 3 - i; j++) {
+        ctx.fillStyle = ['#ffd166', '#90cdf4', '#a0e7a0'][j]
+        ctx.fillRect(x + 12, 112 + j * 52, 116, 40)
+      }
+    })
+    ctx.strokeStyle = '#c53030'
+    ctx.beginPath()
+    ctx.moveTo(430, 96)
+    ctx.lineTo(468, 140)
+    ctx.stroke()
+  })
+}
+
+/** Poster dinding */
+export function posterTexture() {
+  return canvasTexture(256, 340, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h)
+    g.addColorStop(0, '#7c4a2d')
+    g.addColorStop(1, '#b07a4a')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#fff7ea'
+    ctx.font = 'bold 34px sans-serif'
+    ctx.fillText('FOKUS', 62, 120)
+    ctx.fillText('KERJA', 64, 164)
+    ctx.fillText('TIM', 92, 208)
+    ctx.font = '16px sans-serif'
+    ctx.fillText('Kantor 3D — 2026', 58, 280)
+  })
+}

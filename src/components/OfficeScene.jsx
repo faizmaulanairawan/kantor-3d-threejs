@@ -1,0 +1,250 @@
+import { useMemo } from 'react'
+import { ContactShadows } from '@react-three/drei'
+import * as THREE from 'three'
+import { woodTexture, whiteboardTexture, posterTexture } from '../textures.js'
+import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp } from './Furniture.jsx'
+import { SeatedAgent, WalkingAgent } from './Agents.jsx'
+import { WORKSTATIONS, WALKERS } from '../data.js'
+
+const WALL = '#e9e1cf'
+
+function BackWallWithWindows() {
+  const pillars = [-9.75, -6.7, -3.35, 0, 3.35, 6.7, 9.75]
+  return (
+    <group>
+      {/* band handap + luhur */}
+      <mesh position={[0, 0.4, -7]} receiveShadow castShadow>
+        <boxGeometry args={[20, 0.8, 0.25]} />
+        <meshStandardMaterial color={WALL} roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 3.65, -7]} receiveShadow castShadow>
+        <boxGeometry args={[20, 1.1, 0.25]} />
+        <meshStandardMaterial color={WALL} roughness={0.95} />
+      </mesh>
+      {pillars.map((x) => (
+        <mesh key={x} position={[x, 1.95, -7]} castShadow>
+          <boxGeometry args={[0.5, 2.3, 0.25]} />
+          <meshStandardMaterial color={WALL} roughness={0.95} />
+        </mesh>
+      ))}
+      {/* kaca jandela */}
+      {[-8.2, -5, -1.65, 1.65, 5, 8.2].map((x) => (
+        <mesh key={x} position={[x, 1.95, -7]}>
+          <planeGeometry args={[2.85, 2.3]} />
+          <meshStandardMaterial color="#a9cade" transparent opacity={0.28} roughness={0.08} metalness={0.2} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      {/* pintonan kota di luar */}
+      <mesh position={[0, 3.4, -14]}>
+        <planeGeometry args={[46, 13]} />
+        <meshBasicMaterial color="#c8dfec" />
+      </mesh>
+      {[-13, -9, -5.5, -1, 3, 6.5, 10, 13.5].map((x, i) => (
+        <mesh key={x} position={[x, 1.6, -11.5 - (i % 3)]}>
+          <boxGeometry args={[3, 3.6 + (i % 4) * 1.1, 2]} />
+          <meshStandardMaterial color={i % 2 ? '#8299ab' : '#93a9ba'} roughness={0.9} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function LeftWallDecor() {
+  const wb = useMemo(() => whiteboardTexture(), [])
+  const poster = useMemo(() => posterTexture(), [])
+  return (
+    <group>
+      <mesh position={[-10, 2.1, 0]} receiveShadow castShadow>
+        <boxGeometry args={[0.25, 4.2, 14]} />
+        <meshStandardMaterial color="#ded2ba" roughness={0.95} />
+      </mesh>
+      {/* papan tulis */}
+      <group position={[-9.85, 2.1, -3.4]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[3, 1.9, 0.06]} />
+          <meshStandardMaterial color="#8a8f96" metalness={0.4} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0, 0.04]}>
+          <planeGeometry args={[2.85, 1.75]} />
+          <meshBasicMaterial map={wb} toneMapped={false} />
+        </mesh>
+      </group>
+      {/* poster */}
+      <group position={[-9.85, 2.2, 1.8]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh position={[0, 0, 0.02]}>
+          <planeGeometry args={[0.95, 1.26]} />
+          <meshBasicMaterial map={poster} toneMapped={false} />
+        </mesh>
+      </group>
+      {/* jam dinding */}
+      <group position={[-9.85, 3.1, 4.6]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh>
+          <circleGeometry args={[0.42, 28]} />
+          <meshStandardMaterial color="#f7f4ec" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0, 0.005]}>
+          <ringGeometry args={[0.38, 0.43, 28]} />
+          <meshBasicMaterial color="#33383e" side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[0, 0.09, 0.01]} rotation={[0, 0, -0.7]}>
+          <boxGeometry args={[0.035, 0.24, 0.01]} />
+          <meshBasicMaterial color="#22252a" />
+        </mesh>
+        <mesh position={[0.07, -0.02, 0.01]} rotation={[0, 0, 1.9]}>
+          <boxGeometry args={[0.028, 0.32, 0.01]} />
+          <meshBasicMaterial color="#a33b20" />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+function MeetingCorner() {
+  return (
+    <group position={[-6.8, 0, 4.4]}>
+      <mesh position={[0, 0.73, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.15, 1.15, 0.06, 28]} />
+        <meshStandardMaterial color="#8a6844" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.36, 0]}>
+        <cylinderGeometry args={[0.07, 0.07, 0.72, 10]} />
+        <meshStandardMaterial color="#3c3833" metalness={0.4} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.03, 0]}>
+        <cylinderGeometry args={[0.42, 0.46, 0.05, 20]} />
+        <meshStandardMaterial color="#3c3833" />
+      </mesh>
+      {/* laptop di meja rapat */}
+      <group position={[0.3, 0.76, 0.2]} rotation={[0, -0.5, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.36, 0.02, 0.25]} />
+          <meshStandardMaterial color="#22262b" />
+        </mesh>
+        <mesh position={[0, 0.11, -0.12]} rotation={[-0.35, 0, 0]} castShadow>
+          <boxGeometry args={[0.36, 0.24, 0.015]} />
+          <meshStandardMaterial color="#3d4756" emissive="#274b73" emissiveIntensity={0.7} />
+        </mesh>
+      </group>
+      {[0, 1, 2, 3].map((i) => {
+        const a = (i / 4) * Math.PI * 2 + 0.4
+        return (
+          <group key={i} position={[Math.cos(a) * 1.55, 0, Math.sin(a) * 1.55]}>
+            <mesh position={[0, 0.46, 0]} castShadow>
+              <cylinderGeometry args={[0.26, 0.26, 0.07, 16]} />
+              <meshStandardMaterial color="#4a5d75" roughness={0.85} />
+            </mesh>
+            <mesh position={[0, 0.22, 0]}>
+              <cylinderGeometry args={[0.04, 0.04, 0.44, 8]} />
+              <meshStandardMaterial color="#3c3833" metalness={0.4} />
+            </mesh>
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+export default function OfficeScene({ playing, hoveredId, selectedId, onHover, onSelect }) {
+  const wood = useMemo(() => woodTexture(), [])
+  return (
+    <>
+      <color attach="background" args={['#aebfd0']} />
+      <fog attach="fog" args={['#b8c9d8', 30, 55]} />
+
+      {/* cahaya */}
+      <hemisphereLight args={['#eaf2ff', '#8a6f4d', 0.85]} />
+      <ambientLight intensity={0.35} />
+      <directionalLight
+        position={[7, 11, 5]}
+        intensity={1.6}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-13}
+        shadow-camera-right={13}
+        shadow-camera-top={13}
+        shadow-camera-bottom={-13}
+        shadow-camera-far={32}
+        shadow-bias={-0.0004}
+      />
+      <pointLight position={[-4, 3.1, -2]} intensity={14} distance={13} color="#ffd9a0" />
+      <pointLight position={[5, 3.1, 2]} intensity={12} distance={13} color="#ffe4bb" />
+
+      {/* lantai kayu + karpet */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[20, 14]} />
+        <meshStandardMaterial map={wood} roughness={0.75} />
+      </mesh>
+      <mesh position={[0, 0.006, -2.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[18.4, 5.2]} />
+        <meshStandardMaterial color="#4c6259" roughness={1} />
+      </mesh>
+      <mesh position={[0, 0.006, 4.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[18.4, 3.4]} />
+        <meshStandardMaterial color="#71624f" roughness={1} />
+      </mesh>
+
+      <BackWallWithWindows />
+      <LeftWallDecor />
+
+      {/* balok langit-langit + lampu gantung */}
+      {[-4, 0, 4].map((z) => (
+        <mesh key={z} position={[0, 4.25, z]} castShadow>
+          <boxGeometry args={[20, 0.18, 0.3]} />
+          <meshStandardMaterial color="#6e5136" roughness={0.7} />
+        </mesh>
+      ))}
+      {[-5.6, 0, 5.6].map((x) =>
+        [-4, -0.5].map((z) => <HangingLamp key={`${x}-${z}`} position={[x, 3.15, z]} />),
+      )}
+
+      {/* stasiun kerja + agen duduk */}
+      {WORKSTATIONS.map((w, i) => (
+        <Workstation
+          key={w.id}
+          data={w}
+          position={w.position}
+          variant={i % 2 ? 'dash' : 'code'}
+          hovered={hoveredId === w.id}
+          selected={selectedId === w.id}
+          onHover={onHover}
+          onSelect={onSelect}
+        >
+          {w.hasAgent && (
+            <SeatedAgent data={w} playing={playing} onHover={onHover} onSelect={onSelect} />
+          )}
+        </Workstation>
+      ))}
+
+      {/* agen berjalan */}
+      {WALKERS.map((w) => (
+        <WalkingAgent
+          key={w.id}
+          data={w}
+          playing={playing}
+          hovered={hoveredId === w.id}
+          selected={selectedId === w.id}
+          onHover={onHover}
+          onSelect={onSelect}
+        />
+      ))}
+
+      {/* perabot tambahan */}
+      <MeetingCorner />
+      <Sofa position={[8.4, 0, 5.4]} rotationY={2.35} />
+      <mesh position={[7.1, 0, 3.9]} rotation={[0, 2.35, 0]} castShadow>
+        <boxGeometry args={[1, 0.08, 0.55]} />
+        <meshStandardMaterial color="#5c4a36" roughness={0.6} />
+      </mesh>
+      <FilingCabinet position={[-9.55, 0, 3.4]} rotationY={Math.PI / 2} />
+      <FilingCabinet position={[-9.55, 0, 4.45]} rotationY={Math.PI / 2} />
+      <PrinterStation position={[-9.45, 0, 0.6]} rotationY={Math.PI / 2} />
+      <Plant position={[-9.2, 0, -6.2]} />
+      <Plant position={[9.3, 0, -6.2]} scale={1.15} />
+      <Plant position={[9.4, 0, 1.4]} scale={0.9} />
+      <Plant position={[-4.6, 0, 6.2]} scale={0.85} />
+      <Plant position={[3.4, 0, -6.3]} scale={0.8} />
+
+      <ContactShadows position={[0, 0.02, 0]} scale={24} far={3.2} blur={2.6} opacity={0.28} resolution={512} />
+    </>
+  )
+}
