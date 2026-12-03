@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
-import { woodTexture, whiteboardTexture, posterTexture } from '../textures.js'
-import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp } from './Furniture.jsx'
-import { SeatedAgent, WalkingAgent } from './Agents.jsx'
-import { WORKSTATIONS, WALKERS } from '../data.js'
+import { woodTexture, whiteboardTexture, posterTexture, signTexture } from '../textures.js'
+import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, BeanBag } from './Furniture.jsx'
+import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
+import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
 const WALL = '#e9e1cf'
 
@@ -144,6 +144,22 @@ function MeetingCorner() {
   )
 }
 
+function WallSign() {
+  const sign = useMemo(() => signTexture(), [])
+  return (
+    <group position={[0, 3.62, -6.84]}>
+      <mesh castShadow>
+        <boxGeometry args={[5.7, 1.45, 0.08]} />
+        <meshStandardMaterial color="#3a2817" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0, 0.05]}>
+        <planeGeometry args={[5.5, 1.35]} />
+        <meshBasicMaterial map={sign} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
 export default function OfficeScene({ playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
   const wood = useMemo(() => woodTexture(), [])
   return (
@@ -235,21 +251,43 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
         />
       ))}
 
+      {/* orang berdiri: presentasi, mengobrol, minum kopi */}
+      {STANDERS.map((s) => (
+        <StandingAgent
+          key={s.id}
+          data={s}
+          playing={playing}
+          hovered={hoveredId === s.id}
+          selected={selectedId === s.id}
+          onHover={onHover}
+          onSelect={onSelect}
+        />
+      ))}
+
       {/* perabot tambahan */}
+      <WallSign />
       <MeetingCorner />
       <Sofa position={[8.4, 0, 5.4]} rotationY={2.35} />
       <mesh position={[7.1, 0, 3.9]} rotation={[0, 2.35, 0]} castShadow>
         <boxGeometry args={[1, 0.08, 0.55]} />
         <meshStandardMaterial color="#5c4a36" roughness={0.6} />
       </mesh>
+      <BeanBag position={[6.2, 0, 6.2]} color="#588157" />
+      <BeanBag position={[5.35, 0, 5.15]} color="#33658a" />
       <FilingCabinet position={[-9.55, 0, 3.4]} rotationY={Math.PI / 2} />
       <FilingCabinet position={[-9.55, 0, 4.45]} rotationY={Math.PI / 2} />
       <PrinterStation position={[-9.45, 0, 0.6]} rotationY={Math.PI / 2} />
+      <Bookshelf position={[9.5, 0, -4.4]} rotationY={-Math.PI / 2} />
+      <WallTV position={[9.86, 2.2, -0.9]} rotationY={-Math.PI / 2} />
+      <CoffeeStation position={[9.0, 0, 6.35]} rotationY={-0.65} />
+      <WaterDispenser position={[-9.35, 0, 6.15]} rotationY={0.45} />
       <Plant position={[-9.2, 0, -6.2]} />
       <Plant position={[9.3, 0, -6.2]} scale={1.15} />
       <Plant position={[9.4, 0, 1.4]} scale={0.9} />
       <Plant position={[-4.6, 0, 6.2]} scale={0.85} />
       <Plant position={[3.4, 0, -6.3]} scale={0.8} />
+      <Plant position={[9.35, 0, 3.3]} scale={0.95} />
+      <Plant position={[-9.3, 0, -1.9]} scale={0.9} />
 
       <ContactShadows position={[0, 0.02, 0]} scale={24} far={3.2} blur={2.6} opacity={0.28} resolution={512} />
     </>

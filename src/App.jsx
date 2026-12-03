@@ -33,26 +33,29 @@ function CameraRig({ preset }) {
   return null
 }
 
+/* ===== Desain UI baru: tema terang krem + terracotta + kopi ===== */
 const panelStyle = {
-  background: 'rgba(16,21,28,0.82)',
-  color: '#f3ede2',
-  border: '1px solid rgba(255,255,255,0.14)',
-  borderRadius: 14,
-  padding: '12px 14px',
-  backdropFilter: 'blur(8px)',
+  background: 'rgba(255, 249, 240, 0.94)',
+  color: '#3a2a1c',
+  border: '1px solid rgba(176, 124, 74, 0.4)',
+  borderRadius: 18,
+  padding: '14px 16px',
+  backdropFilter: 'blur(10px)',
   fontFamily: 'system-ui, sans-serif',
-  boxShadow: '0 8px 28px rgba(0,0,0,0.35)',
+  boxShadow: '0 10px 30px rgba(74, 46, 20, 0.28)',
 }
 
 const btnStyle = (active) => ({
-  background: active ? '#c85a2e' : 'rgba(255,255,255,0.1)',
-  color: '#fff',
-  border: '1px solid rgba(255,255,255,0.22)',
+  background: active ? 'linear-gradient(135deg, #d2691e, #b44a12)' : 'rgba(255, 249, 240, 0.92)',
+  color: active ? '#fff' : '#5a3a20',
+  border: '1px solid rgba(176, 124, 74, 0.55)',
   borderRadius: 999,
-  padding: '7px 13px',
+  padding: '8px 14px',
   cursor: 'pointer',
   fontSize: 13,
+  fontWeight: 600,
   fontFamily: 'system-ui, sans-serif',
+  boxShadow: '0 3px 10px rgba(74, 46, 20, 0.18)',
 })
 
 const LS_KEY = 'kantor3d-tugas-v1'
@@ -61,8 +64,8 @@ function loadTasks() {
   try {
     const raw = localStorage.getItem(LS_KEY)
     const arr = raw ? JSON.parse(raw) : []
-    // tugas nu statusna "jalan" pas kaca ditutup dianggap gagal
-    return arr.map((t) => (t.status === 'jalan' ? { ...t, status: 'gagal', result: t.result || 'Kaca ditutup saméméh tugas rengse.' } : t))
+    // tugas yang masih "berjalan" saat halaman ditutup dianggap gagal
+    return arr.map((t) => (t.status === 'jalan' ? { ...t, status: 'gagal', result: t.result || 'Halaman ditutup sebelum tugas selesai.' } : t))
   } catch {
     return []
   }
@@ -78,13 +81,13 @@ export default function App() {
   const [draft, setDraft] = useState('')
   const [showResults, setShowResults] = useState(false)
   const [openTaskId, setOpenTaskId] = useState(null)
-  const [celebrate, setCelebrate] = useState({}) // agentId -> timestamp rengse
+  const [celebrate, setCelebrate] = useState({}) // agentId -> waktu selesai
   const timers = useRef({})
 
   useEffect(() => {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(tasks.slice(0, 60)))
-    } catch { /* antepkeun */ }
+    } catch { /* abaikan */ }
   }, [tasks])
 
   const agentStates = useMemo(() => {
@@ -141,7 +144,7 @@ export default function App() {
         body: JSON.stringify({ agentKey: agent.agentKey, instruction }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.result) throw new Error(data.error || 'Server teu ngabales.')
+      if (!res.ok || !data.result) throw new Error(data.error || 'Server tidak merespons.')
       setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, status: 'rengse', result: data.result } : t)))
       rayakan(agent.id)
     } catch (e) {
@@ -187,23 +190,28 @@ export default function App() {
         <CameraRig preset={preset} />
       </Canvas>
 
-      {/* Judul */}
-      <div style={{ ...panelStyle, position: 'absolute', top: 14, left: 14, maxWidth: 330 }}>
-        <div style={{ fontSize: 19, fontWeight: 800 }}>🏢 Kantor 3D — Agen AI Enyaan</div>
-        <div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 3, lineHeight: 1.45 }}>
-          6 agen AI di meja bisa dibéré <b>tugas beneran</b>: klik agenna, tulis parentahna,
-          hasilna nembong dina daptar Hasil pekerjaan. Agen ngetik ngan lamun tugasna keur
-          dijalankeun beneran.
+      {/* Kartu judul */}
+      <div style={{ ...panelStyle, position: 'absolute', top: 14, left: 14, maxWidth: 340, padding: 0, overflow: 'hidden' }}>
+        <div style={{ background: 'linear-gradient(135deg, #d2691e, #9c4410)', color: '#fff', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 11 }}>
+          <div style={{ fontSize: 26, background: 'rgba(255,255,255,0.18)', borderRadius: 12, width: 46, height: 46, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏢</div>
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>Kantor 3D</div>
+            <div style={{ fontSize: 12, opacity: 0.92 }}>Agen AI Sungguhan · Website & Android</div>
+          </div>
+        </div>
+        <div style={{ padding: '10px 16px 13px', fontSize: 12.5, color: '#6b5138', lineHeight: 1.5 }}>
+          Enam agen AI di meja kerja bisa diberi <b>tugas sungguhan</b>. Klik agennya, tulis
+          perintahnya, lalu lihat hasilnya di daftar Hasil Pekerjaan.
         </div>
       </div>
 
       {/* Kontrol */}
-      <div style={{ position: 'absolute', top: 14, right: 14, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 520 }}>
+      <div style={{ position: 'absolute', top: 14, right: 14, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 540 }}>
         <button style={btnStyle(!playing)} onClick={() => setPlaying((p) => !p)}>
-          {playing ? '⏸ Jeda Animasi' : '▶ Jalankeun Animasi'}
+          {playing ? '⏸ Jeda Animasi' : '▶ Putar Animasi'}
         </button>
         <button style={btnStyle(showResults)} onClick={() => setShowResults((s) => !s)}>
-          📋 Hasil pekerjaan ({tasks.length}){runningCount ? ` — ${runningCount} keur jalan` : ''}
+          📋 Hasil Pekerjaan ({tasks.length}){runningCount ? ` · ${runningCount} berjalan` : ''}
         </button>
         {Object.entries(PRESETS).map(([key, p]) => (
           <button key={key} style={btnStyle(activePreset === key)} onClick={() => goPreset(key)}>
@@ -212,52 +220,52 @@ export default function App() {
         ))}
       </div>
 
-      {/* Panel Hasil pekerjaan */}
+      {/* Panel Hasil Pekerjaan */}
       {showResults && (
-        <div style={{ ...panelStyle, position: 'absolute', top: 64, right: 14, width: 360, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
+        <div style={{ ...panelStyle, position: 'absolute', top: 64, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 14.5, fontWeight: 800 }}>📋 Hasil pekerjaan</div>
-            <button onClick={() => setShowResults(false)} style={{ background: 'transparent', border: 'none', color: '#ffb454', cursor: 'pointer', fontSize: 15 }} aria-label="Tutup hasil">✕</button>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>📋 Hasil Pekerjaan</div>
+            <button onClick={() => setShowResults(false)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup hasil">✕</button>
           </div>
           {tasks.length === 0 ? (
-            <div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 8, lineHeight: 1.55 }}>
-              Acan aya tugas. Klik salah sahiji agen di meja, tulis parentahna, terus pencét “Pasihan tugas”.
+            <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 8, lineHeight: 1.55 }}>
+              Belum ada tugas. Klik salah satu agen di meja kerja, tulis perintahnya, lalu tekan “Beri Tugas”.
             </div>
           ) : (
             tasks.map((t) => (
-              <div key={t.id} style={{ borderTop: '1px solid rgba(255,255,255,0.12)', marginTop: 10, paddingTop: 9 }}>
+              <div key={t.id} style={{ background: '#fff', border: '1px solid rgba(176,124,74,0.3)', borderLeft: `4px solid ${t.status === 'rengse' ? '#4c9a52' : t.status === 'jalan' ? '#e0a51f' : '#d9534f'}`, borderRadius: 12, marginTop: 10, padding: '10px 12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>
-                    {t.agentName} <span style={{ color: '#ffb454', fontWeight: 600 }}>· {t.role}</span>
+                    {t.agentName} <span style={{ color: '#b44a12', fontWeight: 600 }}>· {t.role}</span>
                   </div>
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: t.status === 'rengse' ? '#7ee2a0' : t.status === 'jalan' ? '#ffd166' : '#ff9d8a', whiteSpace: 'nowrap' }}>
-                    {t.status === 'rengse' ? '✔ Rengse' : t.status === 'jalan' ? '⏳ Keur digawe…' : '✖ Gagal'}
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: t.status === 'rengse' ? '#3d8142' : t.status === 'jalan' ? '#a87b0a' : '#c0392b', whiteSpace: 'nowrap' }}>
+                    {t.status === 'rengse' ? '✔ Selesai' : t.status === 'jalan' ? '⏳ Dikerjakan…' : '✖ Gagal'}
                   </div>
                 </div>
-                <div style={{ fontSize: 12, opacity: 0.8, marginTop: 3 }}>“{t.instruction}”</div>
+                <div style={{ fontSize: 12, color: '#8a6f52', marginTop: 3 }}>“{t.instruction}”</div>
                 {t.result && (
                   <>
                     <button
                       onClick={() => setOpenTaskId(openTaskId === t.id ? null : t.id)}
-                      style={{ background: 'transparent', border: 'none', color: '#7fd4ff', cursor: 'pointer', fontSize: 12.5, padding: 0, marginTop: 5 }}
+                      style={{ background: 'transparent', border: 'none', color: '#1f6fb4', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0, marginTop: 6 }}
                     >
-                      {openTaskId === t.id ? '▲ Sumputkeun hasil' : '▼ Tempo hasilna'}
+                      {openTaskId === t.id ? '▲ Sembunyikan hasil' : '▼ Lihat hasil'}
                     </button>
                     {openTaskId === t.id && (
                       <>
-                        <div style={{ fontSize: 12.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', background: 'rgba(255,255,255,0.06)', borderRadius: 10, padding: '9px 10px', marginTop: 6, maxHeight: 300, overflowY: 'auto' }}>
+                        <div style={{ fontSize: 12.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', background: '#fdf6ec', border: '1px solid rgba(176,124,74,0.25)', borderRadius: 10, padding: '9px 10px', marginTop: 6, maxHeight: 300, overflowY: 'auto', color: '#4a3421' }}>
                           {t.result}
                         </div>
-                        <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-                          <button onClick={() => copyResult(t.result)} style={{ background: 'transparent', border: 'none', color: '#ffb454', cursor: 'pointer', fontSize: 12.5, padding: 0 }}>📄 Salin</button>
-                          <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#ff9d8a', cursor: 'pointer', fontSize: 12.5, padding: 0 }}>🗑 Hapus</button>
+                        <div style={{ display: 'flex', gap: 12, marginTop: 7 }}>
+                          <button onClick={() => copyResult(t.result)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>📄 Salin</button>
+                          <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#c0392b', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>🗑 Hapus</button>
                         </div>
                       </>
                     )}
                   </>
                 )}
                 {t.status !== 'jalan' && !t.result && (
-                  <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#ff9d8a', cursor: 'pointer', fontSize: 12.5, padding: 0, marginTop: 5 }}>🗑 Hapus</button>
+                  <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#c0392b', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0, marginTop: 6 }}>🗑 Hapus</button>
                 )}
               </div>
             ))
@@ -265,84 +273,92 @@ export default function App() {
         </div>
       )}
 
-      {/* Panel info pilihan + formulir tugas */}
-      <div style={{ ...panelStyle, position: 'absolute', left: 14, bottom: 14, width: 320, maxWidth: 'calc(100vw - 28px)', maxHeight: '70vh', overflowY: 'auto' }}>
+      {/* Panel info agen + formulir tugas */}
+      <div style={{ ...panelStyle, position: 'absolute', left: 14, bottom: 14, width: 330, maxWidth: 'calc(100vw - 28px)', maxHeight: '72vh', overflowY: 'auto' }}>
         {selected ? (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-              <div style={{ fontSize: 16, fontWeight: 800 }}>{selected.name}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 40, height: 40, borderRadius: '50%', background: selected.shirt || '#b44a12', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 16, border: '2px solid rgba(255,255,255,0.85)', boxShadow: '0 2px 8px rgba(74,46,20,0.3)' }}>
+                  {selected.name.charAt(0)}
+                </div>
+                <div>
+                  <div style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.2 }}>{selected.name}</div>
+                  <div style={{ fontSize: 12.5, color: '#b44a12', fontWeight: 700 }}>{selected.role}</div>
+                </div>
+              </div>
               <button
                 onClick={() => setSelected(null)}
-                style={{ background: 'transparent', border: 'none', color: '#ffb454', cursor: 'pointer', fontSize: 15 }}
+                style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }}
                 aria-label="Tutup panel"
               >
                 ✕
               </button>
             </div>
-            <div style={{ fontSize: 13, color: '#ffb454', fontWeight: 700, marginTop: 2 }}>
-              {selected.role}
-            </div>
-            <div style={{ fontSize: 13, opacity: 0.9, marginTop: 6, lineHeight: 1.5 }}>
-              {selectedBusy ? '⏳ Keur ngerjakeun tugas anjeun…' : selected.status}
+            <div style={{ fontSize: 13, color: '#5a4630', marginTop: 9, lineHeight: 1.5 }}>
+              {selectedBusy ? '⏳ Sedang mengerjakan tugas Anda…' : selected.status}
             </div>
             {selected.agentKey ? (
               <>
-                <div style={{ fontSize: 12.5, opacity: 0.8, marginTop: 8, lineHeight: 1.5 }}>
-                  💡 Kaahlian: {selected.skill}
+                <div style={{ fontSize: 12.5, color: '#8a6f52', marginTop: 7, lineHeight: 1.5 }}>
+                  💡 Keahlian: {selected.skill}
                 </div>
                 <textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={`Tulis tugas keur ${selected.name.split(' ')[0]}…`}
+                  placeholder={`Tulis tugas untuk ${selected.name.split(' ')[0]}…`}
                   rows={3}
                   maxLength={2000}
                   style={{
-                    width: '100%', boxSizing: 'border-box', marginTop: 10, borderRadius: 10,
-                    border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.08)',
-                    color: '#fff', padding: '8px 10px', fontSize: 13, fontFamily: 'system-ui, sans-serif', resize: 'vertical',
+                    width: '100%', boxSizing: 'border-box', marginTop: 10, borderRadius: 12,
+                    border: '1.5px solid rgba(176,124,74,0.5)', background: '#fff',
+                    color: '#3a2a1c', padding: '9px 11px', fontSize: 13, fontFamily: 'system-ui, sans-serif', resize: 'vertical',
                   }}
                 />
                 <button
                   onClick={() => runTask(selected)}
                   disabled={!!selectedBusy || draft.trim().length < 3}
                   style={{
-                    ...btnStyle(true), width: '100%', marginTop: 8, padding: '9px 13px',
+                    width: '100%', marginTop: 9, padding: '11px 13px', borderRadius: 12, border: 'none',
+                    background: 'linear-gradient(135deg, #d2691e, #b44a12)', color: '#fff',
+                    fontSize: 14, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
+                    boxShadow: '0 4px 14px rgba(180, 74, 18, 0.35)',
                     opacity: selectedBusy || draft.trim().length < 3 ? 0.5 : 1,
                     cursor: selectedBusy || draft.trim().length < 3 ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  {selectedBusy ? '⏳ Keur digawe…' : '🚀 Pasihan tugas'}
+                  {selectedBusy ? '⏳ Sedang dikerjakan…' : '🚀 Beri Tugas'}
                 </button>
-                <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 8 }}>
-                  Tugas dijalankeun beneran ku AI di server Cloudflare. Hasilna disimpen dina daptar Hasil pekerjaan (di alat anjeun).
+                <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
+                  Tugas dijalankan sungguhan oleh AI di server Cloudflare. Hasilnya tersimpan di daftar Hasil Pekerjaan pada perangkat Anda.
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 8 }}>
+              <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
                 {selected.kind === 'agen'
-                  ? 'Staf pendukung kantor — teu narima tugas AI. Anu bisa dibéré tugas mah 6 agen di meja kerja.'
-                  : 'Stasiun kerja — meja, komputer ganda layar, kursi ergonomis.'}
+                  ? 'Staf pendukung kantor — tidak menerima tugas AI. Yang bisa diberi tugas adalah 6 agen di meja kerja.'
+                  : 'Stasiun kerja — meja, dua monitor, dan kursi ergonomis.'}
               </div>
             )}
           </>
         ) : (
           <>
-            <div style={{ fontSize: 14, fontWeight: 800 }}>ℹ️ Cara make</div>
-            <div style={{ fontSize: 12.5, opacity: 0.88, marginTop: 5, lineHeight: 1.6 }}>
-              Klik salah sahiji <b>agen di meja</b> (Sinta, Bimo, Raka, Dewi, Galih, atawa Nadia),
-              tulis parentah tugasna dina panel ieu, terus pencét <b>Pasihan tugas</b>.
-              Agenna bakal ngetik salila tugasna keur dijalankeun, jeung hasilna nembong dina 📋 Hasil pekerjaan.
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: '#7a3c10' }}>ℹ️ Cara Menggunakan</div>
+            <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 6, lineHeight: 1.6 }}>
+              Klik salah satu <b>agen di meja kerja</b> (Sinta, Bimo, Raka, Dewi, Galih, atau Nadia),
+              tulis perintah tugasnya di panel ini, lalu tekan <b>Beri Tugas</b>. Agen akan mengetik
+              selama tugasnya dikerjakan, dan hasilnya muncul di 📋 Hasil Pekerjaan.
             </div>
           </>
         )}
       </div>
 
       {/* Legenda kontrol */}
-      <div style={{ ...panelStyle, position: 'absolute', right: 14, bottom: 14, fontSize: 12.5, lineHeight: 1.7 }}>
-        <div>🖱️ <b>Seret</b> — muterkeun kamera</div>
+      <div style={{ ...panelStyle, position: 'absolute', right: 14, bottom: 14, fontSize: 12.5, lineHeight: 1.75, color: '#5a4630', padding: '10px 14px' }}>
+        <div>🖱️ <b>Seret</b> — memutar kamera</div>
         <div>🔍 <b>Scroll / cubit</b> — zoom</div>
-        <div>✋ <b>Seret kanan</b> — geser (pan)</div>
-        <div>👆 <b>Klik agen</b> — pilih &amp; pasihan tugas</div>
+        <div>✋ <b>Seret kanan</b> — menggeser (pan)</div>
+        <div>👆 <b>Klik agen</b> — pilih & beri tugas</div>
       </div>
     </div>
   )

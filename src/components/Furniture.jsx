@@ -177,6 +177,34 @@ export function Workstation({
           <planeGeometry args={[0.24, 0.32]} />
           <meshStandardMaterial color={MAT.paper} />
         </mesh>
+        {/* lampu meja */}
+        <group position={[-0.8, 0.78, -0.3]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.07, 0.09, 0.03, 12]} />
+            <meshStandardMaterial color={MAT.black} roughness={0.4} />
+          </mesh>
+          <mesh position={[0.05, 0.16, 0]} rotation={[0, 0, -0.5]} castShadow>
+            <cylinderGeometry args={[0.016, 0.016, 0.34, 8]} />
+            <meshStandardMaterial color={MAT.black} roughness={0.4} />
+          </mesh>
+          <mesh position={[0.14, 0.32, 0]} rotation={[0, 0, 0.9]} castShadow>
+            <coneGeometry args={[0.075, 0.12, 14, 1, true]} />
+            <meshStandardMaterial color="#c85a2e" roughness={0.5} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0.17, 0.29, 0]}>
+            <sphereGeometry args={[0.028, 10, 10]} />
+            <meshBasicMaterial color="#ffd9a0" toneMapped={false} />
+          </mesh>
+        </group>
+        {/* tumpukan buku di meja */}
+        <group position={[0.68, 0.78, -0.32]} rotation={[0, 0.25, 0]}>
+          {[0, 1, 2].map((i) => (
+            <mesh key={i} position={[0, 0.025 + i * 0.045, 0]} rotation={[0, i * 0.18, 0]} castShadow>
+              <boxGeometry args={[0.3 - i * 0.04, 0.042, 0.22 - i * 0.02]} />
+              <meshStandardMaterial color={['#7c4a2d', '#2b6cb0', '#4c7a45'][i]} roughness={0.8} />
+            </mesh>
+          ))}
+        </group>
         <mesh position={[0.25, 0.83, -0.05]} castShadow>
           <cylinderGeometry args={[0.045, 0.04, 0.11, 12]} />
           <meshStandardMaterial color="#c8552e" roughness={0.5} />
@@ -288,6 +316,148 @@ export function Sofa({ position, rotationY = 0 }) {
           <meshStandardMaterial color="#8a5741" roughness={0.95} />
         </mesh>
       ))}
+    </group>
+  )
+}
+
+/** Rak buku besar */
+export function Bookshelf({ position, rotationY = 0 }) {
+  const bookColors = ['#a4552f', '#2b6cb0', '#4c7a45', '#b83280', '#d69e2e', '#5b4a8a', '#2c7a7b', '#8a3b2e']
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 1.05, 0]} castShadow>
+        <boxGeometry args={[1.7, 2.1, 0.36]} />
+        <meshStandardMaterial color="#6e5136" roughness={0.7} />
+      </mesh>
+      {[0.45, 1.0, 1.55].map((y, r) => (
+        <group key={y}>
+          <mesh position={[0, y - 0.16, 0.05]}>
+            <boxGeometry args={[1.56, 0.04, 0.3]} />
+            <meshStandardMaterial color="#543e27" roughness={0.7} />
+          </mesh>
+          {[-0.62, -0.38, -0.14, 0.12, 0.38, 0.62].map((x, i) => (
+            <mesh key={x} position={[x, y + 0.02, 0.05]} rotation={[0, 0, (i % 3 === 2 ? -0.1 : 0)]} castShadow>
+              <boxGeometry args={[0.17, 0.34 - ((i + r) % 3) * 0.05, 0.2]} />
+              <meshStandardMaterial color={bookColors[(i + r * 3) % bookColors.length]} roughness={0.85} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* tanaman kecil di atas rak */}
+      <mesh position={[0.5, 2.22, 0]} castShadow>
+        <cylinderGeometry args={[0.09, 0.07, 0.16, 10]} />
+        <meshStandardMaterial color="#a4552f" roughness={0.8} />
+      </mesh>
+      <mesh position={[0.5, 2.42, 0]} castShadow>
+        <icosahedronGeometry args={[0.14, 1]} />
+        <meshStandardMaterial color="#4c9147" roughness={0.9} flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** Dispenser air galon */
+export function WaterDispenser({ position, rotationY = 0 }) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 0.5, 0]} castShadow>
+        <boxGeometry args={[0.36, 1, 0.36]} />
+        <meshStandardMaterial color="#dfe3e6" roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.78, 0.19]}>
+        <boxGeometry args={[0.26, 0.16, 0.02]} />
+        <meshStandardMaterial color="#3a4048" roughness={0.4} />
+      </mesh>
+      {[-0.06, 0.06].map((x) => (
+        <mesh key={x} position={[x, 0.82, 0.2]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.03, 8]} />
+          <meshBasicMaterial color={x < 0 ? '#3a86ff' : '#e63946'} />
+        </mesh>
+      ))}
+      <mesh position={[0, 1.22, 0]} castShadow>
+        <cylinderGeometry args={[0.14, 0.16, 0.44, 14]} />
+        <meshStandardMaterial color="#7ec3e8" transparent opacity={0.75} roughness={0.15} />
+      </mesh>
+      {/* tumpukan gelas plastik */}
+      <mesh position={[0.3, 0.25, 0.1]} castShadow>
+        <cylinderGeometry args={[0.045, 0.035, 0.3, 10]} />
+        <meshStandardMaterial color="#eef2f4" transparent opacity={0.8} roughness={0.3} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Sudut kopi: meja kecil + mesin kopi */
+export function CoffeeStation({ position, rotationY = 0 }) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.3, 0.9, 0.55]} />
+        <meshStandardMaterial color="#5c4a36" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 0.92, 0]} castShadow>
+        <boxGeometry args={[1.36, 0.05, 0.6]} />
+        <meshStandardMaterial color="#8a6844" roughness={0.55} />
+      </mesh>
+      {/* mesin kopi */}
+      <group position={[-0.32, 0.95, -0.05]}>
+        <mesh position={[0, 0.22, 0]} castShadow>
+          <boxGeometry args={[0.42, 0.44, 0.4]} />
+          <meshStandardMaterial color="#26221f" roughness={0.35} metalness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.36, 0.21]}>
+          <boxGeometry args={[0.3, 0.1, 0.02]} />
+          <meshBasicMaterial color="#53b6ff" toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0.1, 0.16]} castShadow>
+          <cylinderGeometry args={[0.05, 0.042, 0.09, 12]} />
+          <meshStandardMaterial color="#f3ede2" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.47, 0]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshBasicMaterial color="#53ff9e" toneMapped={false} />
+        </mesh>
+      </group>
+      {/* toples gula + cangkir-cangkir */}
+      <mesh position={[0.28, 1.03, 0.05]} castShadow>
+        <cylinderGeometry args={[0.07, 0.07, 0.17, 12]} />
+        <meshStandardMaterial color="#e8dcc4" transparent opacity={0.85} roughness={0.3} />
+      </mesh>
+      {[0.5, 0.62].map((x, i) => (
+        <mesh key={x} position={[x, 0.99, -0.08 + i * 0.14]} castShadow>
+          <cylinderGeometry args={[0.042, 0.037, 0.09, 12]} />
+          <meshStandardMaterial color={i ? '#2b6cb0' : '#c8552e'} roughness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** TV besar di dinding untuk presentasi */
+export function WallTV({ position, rotationY = 0 }) {
+  const tex = useMemo(() => screenTexture('dash'), [])
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow>
+        <boxGeometry args={[2.2, 1.3, 0.07]} />
+        <meshStandardMaterial color="#14181d" roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0, 0.045]}>
+        <planeGeometry args={[2.05, 1.15]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Bean bag santai */
+export function BeanBag({ position, color = '#b85c38' }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.22, 0]} scale={[1, 0.62, 1]} castShadow>
+        <sphereGeometry args={[0.42, 16, 12]} />
+        <meshStandardMaterial color={color} roughness={0.95} />
+      </mesh>
     </group>
   )
 }

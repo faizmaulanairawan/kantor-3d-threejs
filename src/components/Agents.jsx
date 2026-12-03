@@ -123,6 +123,103 @@ export function SeatedAgent({ data, playing, working = false, done = false, onHo
   )
 }
 
+/**
+ * Agen berdiri diam di satu tempat (presentasi di papan tulis, ngobrol, ngopi).
+ * Model menghadap +z; atur rotationY di data. armMode: 'point' | 'chat' | 'cup' | 'none'
+ */
+export function StandingAgent({ data, playing, hovered, selected, onHover, onSelect }) {
+  const body = useRef()
+  const head = useRef()
+  const rightArm = useRef()
+  const clock = useRef(Math.random() * 10)
+  const phase = useMemo(() => Math.random() * Math.PI * 2, [])
+
+  useFrame((_, delta) => {
+    if (playing) clock.current += delta
+    const t = clock.current
+    if (body.current) body.current.position.y = Math.sin(t * 1.6 + phase) * 0.012
+    if (head.current) {
+      head.current.rotation.y = Math.sin(t * 0.5 + phase) * 0.22
+      head.current.rotation.x = Math.sin(t * 0.8 + phase) * 0.05
+    }
+    if (rightArm.current && data.armMode === 'chat') {
+      rightArm.current.rotation.x = -0.5 + Math.sin(t * 1.3 + phase) * 0.22
+    }
+  })
+
+  const active = selected || hovered
+  const armPose =
+    data.armMode === 'point' ? [-2.2, 0, -0.25]
+    : data.armMode === 'cup' ? [-1.05, 0, 0]
+    : data.armMode === 'chat' ? [-0.5, 0, 0]
+    : [0, 0, 0]
+
+  return (
+    <group position={data.position} rotation={[0, data.rotationY || 0, 0]}>
+      {active && (
+        <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.42, 0.54, 28]} />
+          <meshBasicMaterial color={selected ? '#ffb454' : '#7fd4ff'} transparent opacity={0.95} side={THREE.DoubleSide} />
+        </mesh>
+      )}
+      <group
+        ref={body}
+        onPointerOver={(e) => { e.stopPropagation(); onHover(data.id) }}
+        onPointerOut={() => onHover(null)}
+        onClick={(e) => { e.stopPropagation(); onSelect(data) }}
+      >
+        {/* kaki */}
+        {[-0.11, 0.11].map((x) => (
+          <group key={x}>
+            <mesh position={[x, 0.49, 0]} castShadow>
+              <boxGeometry args={[0.13, 0.92, 0.13]} />
+              <meshStandardMaterial color={data.pants} roughness={0.9} />
+            </mesh>
+            <mesh position={[x, 0.035, 0.06]} castShadow>
+              <boxGeometry args={[0.13, 0.07, 0.27]} />
+              <meshStandardMaterial color="#26221f" roughness={0.5} />
+            </mesh>
+          </group>
+        ))}
+        {/* torso */}
+        <mesh position={[0, 1.28, 0]} castShadow>
+          <boxGeometry args={[0.44, 0.56, 0.25]} />
+          <meshStandardMaterial color={data.shirt} roughness={0.85} />
+        </mesh>
+        {/* lengan kiri santai */}
+        <group position={[-0.28, 1.5, 0]} rotation={[0.08, 0, 0.06]}>
+          <mesh position={[0, -0.26, 0]} castShadow>
+            <boxGeometry args={[0.1, 0.56, 0.1]} />
+            <meshStandardMaterial color={data.shirt} roughness={0.85} />
+          </mesh>
+        </group>
+        {/* lengan kanan sesuai pose */}
+        <group ref={rightArm} position={[0.28, 1.5, 0]} rotation={armPose}>
+          <mesh position={[0, -0.26, 0]} castShadow>
+            <boxGeometry args={[0.1, 0.56, 0.1]} />
+            <meshStandardMaterial color={data.shirt} roughness={0.85} />
+          </mesh>
+          {data.armMode === 'cup' && (
+            <mesh position={[0, -0.52, 0.1]} castShadow>
+              <cylinderGeometry args={[0.045, 0.038, 0.1, 12]} />
+              <meshStandardMaterial color="#c8552e" roughness={0.5} />
+            </mesh>
+          )}
+          {data.armMode === 'point' && (
+            <mesh position={[0, -0.55, 0]} castShadow>
+              <boxGeometry args={[0.07, 0.16, 0.07]} />
+              <meshStandardMaterial color="#f3ede2" roughness={0.6} />
+            </mesh>
+          )}
+        </group>
+        <group ref={head}>
+          <Head skin={data.skin} hairColor={data.hairColor} y={1.74} glasses={data.glasses} />
+        </group>
+      </group>
+    </group>
+  )
+}
+
 /** Panjang tiap ruas jalur + total, untuk sampling posisi pejalan */
 function buildPath(points) {
   const pts = points.map(([x, z]) => new THREE.Vector3(x, 0, z))

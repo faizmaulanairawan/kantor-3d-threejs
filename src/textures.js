@@ -98,7 +98,7 @@ export function whiteboardTexture() {
     ctx.fillText('SPRINT MINGGU INI', 28, 46)
     ctx.strokeStyle = '#2b6cb0'
     ctx.lineWidth = 3
-    const cols = ['TUGAS', 'PROSES', 'RÉNGSÉ']
+    const cols = ['TUGAS', 'PROSES', 'SELESAI']
     cols.forEach((t, i) => {
       const x = 28 + i * 158
       ctx.strokeRect(x, 70, 140, 210)
@@ -115,6 +115,25 @@ export function whiteboardTexture() {
     ctx.moveTo(430, 96)
     ctx.lineTo(468, 140)
     ctx.stroke()
+  })
+}
+
+/** Papan nama perusahaan di dinding */
+export function signTexture() {
+  return canvasTexture(1024, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#4a3220'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#d9a05b'
+    ctx.lineWidth = 6
+    ctx.strokeRect(14, 14, w - 28, h - 28)
+    ctx.fillStyle = '#ffd9a0'
+    ctx.font = 'bold 104px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('KANTOR 3D', w / 2, 128)
+    ctx.fillStyle = '#f3e3c8'
+    ctx.font = '34px sans-serif'
+    ctx.fillText('Pengembangan Website & Aplikasi Android', w / 2, 196)
+    ctx.textAlign = 'left'
   })
 }
 
