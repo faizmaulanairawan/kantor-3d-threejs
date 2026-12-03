@@ -99,8 +99,11 @@ export function SeatedAgent({ data, playing, onHover, onSelect }) {
           </mesh>
         </group>
       ))}
-      <group ref={head}>
-        <Head skin={data.skin} hairColor={data.hairColor} y={1.36} glasses={data.glasses} />
+      {/* sirah diputer 180°: awak nyanghareup -z (ka monitor), komponén Head asalna nyanghareup +z */}
+      <group rotation={[0, Math.PI, 0]}>
+        <group ref={head}>
+          <Head skin={data.skin} hairColor={data.hairColor} y={1.36} glasses={data.glasses} />
+        </group>
       </group>
     </group>
   )

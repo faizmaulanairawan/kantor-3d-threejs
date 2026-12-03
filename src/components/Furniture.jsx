@@ -182,7 +182,7 @@ export function Workstation({
           <meshStandardMaterial color="#c8552e" roughness={0.5} />
         </mesh>
         {/* kursi ergonomis */}
-        <ErgonomicChair position={[0, 0, 0.78]} rotationY={Math.PI} color={data.chairColor} headrest={data.id % 2 === 0} />
+        <ErgonomicChair position={[0, 0, 0.78]} color={data.chairColor} headrest={data.id % 2 === 0} />
       </group>
       {children}
     </group>
