@@ -36,10 +36,10 @@ function buatDaftarGedung() {
   for (let x = -42; x <= 42; x += 8 + rnd() * 3) {
     list.push({ x: x + rnd() * 2, z: -30 - rnd() * 4, w: 6 + rnd() * 3, h: 11 + rnd() * 12, d: 5, v: (list.length + 1) % 3 })
   }
-  // samping kiri & kanan
-  for (const z of [-13, -20, -27]) {
-    list.push({ x: -25 - rnd() * 3, z, w: 5.5, h: 8 + rnd() * 8, d: 5, v: list.length % 3 })
-    list.push({ x: 25 + rnd() * 3, z: z - 1, w: 5.5, h: 8 + rnd() * 8, d: 5, v: (list.length + 1) % 3 })
+  // samping kiri & kanan (jauh di belakang garis jalan: jalan berakhir di z=-13.4)
+  for (const z of [-19, -26, -33]) {
+    list.push({ x: -26 - rnd() * 3, z, w: 5.5, h: 8 + rnd() * 8, d: 5, v: list.length % 3 })
+    list.push({ x: 26 + rnd() * 3, z: z - 1, w: 5.5, h: 8 + rnd() * 8, d: 5, v: (list.length + 1) % 3 })
   }
   return list
 }

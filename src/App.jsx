@@ -49,7 +49,7 @@ const panelStyle = {
 /* Tombol di navbar atas */
 const navBtnStyle = (active) => ({
   background: active ? '#fff7ec' : 'rgba(255, 255, 255, 0.16)',
-  color: active ? '#9c4410' : '#ffffff',
+  color: active ? '#4a2c14' : '#ffffff',
   border: '1px solid rgba(255, 255, 255, 0.4)',
   borderRadius: 999,
   padding: '8px 14px',
@@ -64,7 +64,7 @@ const navBtnStyle = (active) => ({
 /* Tombol pilihan kamera (segmented) di navbar */
 const segBtnStyle = (active) => ({
   background: active ? '#fff7ec' : 'transparent',
-  color: active ? '#9c4410' : '#ffffff',
+  color: active ? '#4a2c14' : '#ffffff',
   border: 'none',
   borderRadius: 999,
   padding: '6px 12px',
@@ -328,7 +328,7 @@ export default function App() {
           position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           flexWrap: 'wrap', gap: '8px 14px', padding: '10px 16px',
-          background: 'linear-gradient(135deg, #d2691e, #9c4410)',
+          background: 'linear-gradient(135deg, #4a3220, #241708)',
           color: '#fff', fontFamily: 'system-ui, sans-serif',
           boxShadow: '0 6px 22px rgba(74, 46, 20, 0.35)',
           borderBottom: '1px solid rgba(0,0,0,0.12)',
@@ -367,7 +367,7 @@ export default function App() {
         <div style={{ ...panelStyle, position: 'absolute', top: 78, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>📋 Hasil Pekerjaan</div>
-            <button onClick={() => setShowResults(false)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup hasil">✕</button>
+            <button onClick={() => setShowResults(false)} style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup hasil">✕</button>
           </div>
           {tasks.length === 0 ? (
             <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 8, lineHeight: 1.55 }}>
@@ -378,7 +378,7 @@ export default function App() {
               <div key={t.id} style={{ background: '#fff', border: '1px solid rgba(176,124,74,0.3)', borderLeft: `4px solid ${t.status === 'rengse' ? '#4c9a52' : t.status === 'jalan' ? '#e0a51f' : '#d9534f'}`, borderRadius: 12, marginTop: 10, padding: '10px 12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>
-                    {t.agentName} <span style={{ color: '#b44a12', fontWeight: 600 }}>· {t.role}</span>
+                    {t.agentName} <span style={{ color: '#8a4b1f', fontWeight: 600 }}>· {t.role}</span>
                   </div>
                   <div style={{ fontSize: 11.5, fontWeight: 700, color: t.status === 'rengse' ? '#3d8142' : t.status === 'jalan' ? '#a87b0a' : '#c0392b', whiteSpace: 'nowrap' }}>
                     {t.status === 'rengse' ? '✔ Selesai' : t.status === 'jalan' ? '⏳ Dikerjakan…' : '✖ Gagal'}
@@ -399,7 +399,7 @@ export default function App() {
                           {t.result}
                         </div>
                         <div style={{ display: 'flex', gap: 12, marginTop: 7 }}>
-                          <button onClick={() => copyResult(t.result)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>📄 Salin</button>
+                          <button onClick={() => copyResult(t.result)} style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>📄 Salin</button>
                           <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#c0392b', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>🗑 Hapus</button>
                         </div>
                       </>
@@ -420,7 +420,7 @@ export default function App() {
         <div style={{ ...panelStyle, position: 'absolute', top: 78, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>🤝 Proyek Tim</div>
-            <button onClick={() => setShowProyek(false)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup proyek tim">✕</button>
+            <button onClick={() => setShowProyek(false)} style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup proyek tim">✕</button>
           </div>
           <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 6, lineHeight: 1.55 }}>
             Tulis <b>satu proyek besar</b> — tim akan membaginya sendiri sesuai keahlian dan
@@ -471,9 +471,9 @@ export default function App() {
                 disabled={proyekDraft.trim().length < 5}
                 style={{
                   width: '100%', marginTop: 9, padding: '11px 13px', borderRadius: 12, border: 'none',
-                  background: 'linear-gradient(135deg, #d2691e, #b44a12)', color: '#fff',
+                  background: 'linear-gradient(135deg, #5a3d22, #33200f)', color: '#fff',
                   fontSize: 14, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
-                  boxShadow: '0 4px 14px rgba(180, 74, 18, 0.35)',
+                  boxShadow: '0 4px 14px rgba(70, 45, 20, 0.35)',
                   opacity: proyekDraft.trim().length < 5 ? 0.5 : 1,
                   cursor: proyekDraft.trim().length < 5 ? 'not-allowed' : 'pointer',
                 }}
@@ -495,17 +495,17 @@ export default function App() {
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', background: selected.shirt || '#b44a12', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 16, border: '2px solid rgba(255,255,255,0.85)', boxShadow: '0 2px 8px rgba(74,46,20,0.3)' }}>
+                <div style={{ width: 40, height: 40, borderRadius: '50%', background: selected.shirt || '#8a4b1f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 16, border: '2px solid rgba(255,255,255,0.85)', boxShadow: '0 2px 8px rgba(74,46,20,0.3)' }}>
                   {selected.name.charAt(0)}
                 </div>
                 <div>
                   <div style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.2 }}>{selected.name}</div>
-                  <div style={{ fontSize: 12.5, color: '#b44a12', fontWeight: 700 }}>{selected.role}</div>
+                  <div style={{ fontSize: 12.5, color: '#8a4b1f', fontWeight: 700 }}>{selected.role}</div>
                 </div>
               </div>
               <button
                 onClick={() => setSelected(null)}
-                style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }}
+                style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 16 }}
                 aria-label="Tutup panel"
               >
                 ✕
@@ -536,9 +536,9 @@ export default function App() {
                   disabled={!!selectedBusy || draft.trim().length < 3}
                   style={{
                     width: '100%', marginTop: 9, padding: '11px 13px', borderRadius: 12, border: 'none',
-                    background: 'linear-gradient(135deg, #d2691e, #b44a12)', color: '#fff',
+                    background: 'linear-gradient(135deg, #5a3d22, #33200f)', color: '#fff',
                     fontSize: 14, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
-                    boxShadow: '0 4px 14px rgba(180, 74, 18, 0.35)',
+                    boxShadow: '0 4px 14px rgba(70, 45, 20, 0.35)',
                     opacity: selectedBusy || draft.trim().length < 3 ? 0.5 : 1,
                     cursor: selectedBusy || draft.trim().length < 3 ? 'not-allowed' : 'pointer',
                   }}
