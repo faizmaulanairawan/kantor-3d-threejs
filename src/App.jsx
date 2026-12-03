@@ -1,9 +1,32 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, SoftShadows } from '@react-three/drei'
+import { EffectComposer, Bloom, Vignette, BrightnessContrast } from '@react-three/postprocessing'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import * as THREE from 'three'
 import OfficeScene from './components/OfficeScene.jsx'
 import { WORKSTATIONS } from './data.js'
+
+/**
+ * Pencahayaan lingkungan studio (IBL) dari RoomEnvironment:
+ * membuat material memantulkan cahaya seperti hasil render sungguhan.
+ */
+function StudioEnv() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl)
+    const rt = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = rt.texture
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.35
+    return () => {
+      scene.environment = null
+      rt.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
+  return null
+}
 
 const PRESETS = {
   umum: { label: 'Tampak Umum', pos: [14.5, 11, 14.5], target: [0, 0.3, -0.5] },
@@ -297,9 +320,12 @@ export default function App() {
       <Canvas
         shadows
         dpr={[1, 1.75]}
+        gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.12 }}
         camera={{ position: PRESETS.umum.pos, fov: 35, near: 0.1, far: 120 }}
         onPointerMissed={() => setSelected(null)}
       >
+        <StudioEnv />
+        <SoftShadows size={22} samples={12} focus={0.55} />
         <Suspense fallback={null}>
           <OfficeScene
             playing={playing}
@@ -320,6 +346,12 @@ export default function App() {
           target={PRESETS.umum.target}
         />
         <CameraRig preset={preset} />
+        {/* Sentuhan akhir ala render: cahaya mekar halus, kontras film, vignette */}
+        <EffectComposer multisampling={4}>
+          <Bloom intensity={0.38} luminanceThreshold={0.52} luminanceSmoothing={0.25} mipmapBlur />
+          <BrightnessContrast brightness={0.0} contrast={0.07} />
+          <Vignette eskil={false} offset={0.2} darkness={0.58} />
+        </EffectComposer>
       </Canvas>
 
       {/* Navbar atas: logo + menu utama + pilihan kamera */}

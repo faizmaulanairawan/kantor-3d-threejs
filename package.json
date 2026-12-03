@@ -1,1 +1,23 @@
-{"dependencies":{"@react-three/drei":"^10.7.4","@react-three/fiber":"^9.3.0","react":"^19.1.1","react-dom":"^19.1.1","three":"^0.180.0"},"devDependencies":{"@vitejs/plugin-react":"^5.0.2","vite":"^7.1.5"},"name":"kantor-3d-threejs","private":true,"scripts":{"build":"vite build","dev":"vite --host 127.0.0.1 --port 5173","preview":"vite preview --host 127.0.0.1 --port 5173"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "@react-three/drei": "^10.7.4",
+    "@react-three/fiber": "^9.3.0",
+    "@react-three/postprocessing": "^3.2.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.2",
+    "vite": "^7.1.5"
+  },
+  "name": "kantor-3d-threejs",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "preview": "vite preview --host 127.0.0.1 --port 5173"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

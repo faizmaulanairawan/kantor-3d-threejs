@@ -149,7 +149,7 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
         intensity={1.5}
         color="#ffb26b"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-13}
         shadow-camera-right={13}
         shadow-camera-top={13}
