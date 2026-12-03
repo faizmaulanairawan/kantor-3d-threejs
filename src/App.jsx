@@ -69,7 +69,7 @@ const TAHAP_PROYEK = [
   { agentKey: 'analis', peran: 'Pengujian & Evaluasi' },
 ]
 const agenDariKey = (key) => WORKSTATIONS.find((w) => w.agentKey === key)
-const ringkas = (t, n = 900) => (t && t.length > n ? t.slice(0, n) + '…' : t || '')
+const ringkas = (t, n = 1000) => (t && t.length > n ? t.slice(0, n) + '…' : t || '')
 
 function promptTahap(i, instr, prev) {
   const konteks = prev

@@ -84,7 +84,7 @@ export async function onRequestPost(context) {
   const instruction = typeof body.instruction === 'string' ? body.instruction.trim() : ''
   if (!agen) return json({ error: 'Agen tidak dikenal.' }, 400)
   if (instruction.length < 3) return json({ error: 'Perintah tugasnya terlalu pendek.' }, 400)
-  if (instruction.length > 2000) return json({ error: 'Perintah tugasnya terlalu panjang (maks 2000 karakter).' }, 400)
+  if (instruction.length > 8000) return json({ error: 'Perintah tugasnya terlalu panjang (maks 8000 karakter).' }, 400)
   if (!env.AI) return json({ error: 'Binding Workers AI (AI) belum terhubung di server.' }, 500)
 
   const messages = [
