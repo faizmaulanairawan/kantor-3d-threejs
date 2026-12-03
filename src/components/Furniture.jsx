@@ -255,9 +255,9 @@ export function Workstation({
         onPointerOut={() => onHover(null)}
         onClick={(e) => { e.stopPropagation(); onSelect(data) }}
       >
-        {/* meja putih bersih ala render + strip RGB di tepi depan */}
+        {/* meja koneng caang ala video diorama + strip RGB di tepi depan */}
         <RoundedBox args={[1.9, 0.07, 0.95]} radius={0.02} smoothness={4} position={[0, 0.74, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color="#ece7db" roughness={0.38} />
+          <meshStandardMaterial color="#f2b41f" roughness={0.42} />
         </RoundedBox>
         <RGBStrip position={[0, 0.71, 0.485]} size={[1.86, 0.028, 0.02]} offset={data.id === 'meja-2' || data.id === 'meja-5' ? 0.4 : data.id === 'meja-3' || data.id === 'meja-6' ? 0.7 : 0.05} />
         {[-0.88, 0.88].map((x) => (
@@ -268,7 +268,7 @@ export function Workstation({
         ))}
         {/* unit laci */}
         <RoundedBox args={[0.5, 0.56, 0.7]} radius={0.02} smoothness={4} position={[-0.62, 0.42, 0]} castShadow>
-          <meshStandardMaterial color="#6b5a48" roughness={0.7} />
+          <meshStandardMaterial color="#26262b" roughness={0.7} />
         </RoundedBox>
         {[0.58, 0.42].map((y) => (
           <mesh key={y} position={[-0.62, y, 0.36]}>
@@ -420,7 +420,7 @@ export function PrinterStation({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <RoundedBox args={[0.8, 0.7, 0.55]} radius={0.02} smoothness={4} position={[0, 0.35, 0]} castShadow>
-        <meshStandardMaterial color="#5c4a36" roughness={0.7} />
+        <meshStandardMaterial color="#3a3a40" roughness={0.7} />
       </RoundedBox>
       <RoundedBox args={[0.62, 0.22, 0.48]} radius={0.03} smoothness={4} position={[0, 0.82, 0]} castShadow>
         <meshStandardMaterial color="#31363d" roughness={0.4} />
@@ -439,7 +439,7 @@ export function PrinterStation({ position, rotationY = 0 }) {
 
 /** Sofa sudut santai */
 export function Sofa({ position, rotationY = 0 }) {
-  const c = '#7a4a3a'
+  const c = '#3f3f46'
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <RoundedBox args={[1.9, 0.42, 0.8]} radius={0.06} smoothness={4} position={[0, 0.32, 0]} castShadow>
@@ -450,12 +450,12 @@ export function Sofa({ position, rotationY = 0 }) {
       </RoundedBox>
       {[-0.82, 0.82].map((x) => (
         <RoundedBox key={x} args={[0.24, 0.55, 0.8]} radius={0.05} smoothness={4} position={[x, 0.58, 0]} castShadow>
-          <meshStandardMaterial color="#6d4232" roughness={0.95} />
+          <meshStandardMaterial color="#35353c" roughness={0.95} />
         </RoundedBox>
       ))}
       {[-0.42, 0.42].map((x) => (
         <RoundedBox key={x} args={[0.72, 0.14, 0.62]} radius={0.05} smoothness={4} position={[x, 0.56, 0.02]} castShadow>
-          <meshStandardMaterial color="#8a5741" roughness={0.95} />
+          <meshStandardMaterial color="#4c4c55" roughness={0.95} />
         </RoundedBox>
       ))}
     </group>
@@ -468,13 +468,13 @@ export function Bookshelf({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <RoundedBox args={[1.7, 2.1, 0.36]} radius={0.02} smoothness={4} position={[0, 1.05, 0]} castShadow>
-        <meshStandardMaterial color="#6e5136" roughness={0.7} />
+        <meshStandardMaterial color="#2e2e33" roughness={0.7} />
       </RoundedBox>
       {[0.45, 1.0, 1.55].map((y, r) => (
         <group key={y}>
           <mesh position={[0, y - 0.16, 0.05]}>
             <boxGeometry args={[1.56, 0.04, 0.3]} />
-            <meshStandardMaterial color="#543e27" roughness={0.7} />
+            <meshStandardMaterial color="#232327" roughness={0.7} />
           </mesh>
           {[-0.62, -0.38, -0.14, 0.12, 0.38, 0.62].map((x, i) => (
             <mesh key={x} position={[x, y + 0.02, 0.05]} rotation={[0, 0, (i % 3 === 2 ? -0.1 : 0)]} castShadow>
@@ -532,10 +532,10 @@ export function CoffeeStation({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <RoundedBox args={[1.3, 0.9, 0.55]} radius={0.02} smoothness={4} position={[0, 0.45, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#5c4a36" roughness={0.7} />
+        <meshStandardMaterial color="#2e2e33" roughness={0.7} />
       </RoundedBox>
       <RoundedBox args={[1.36, 0.05, 0.6]} radius={0.015} smoothness={4} position={[0, 0.92, 0]} castShadow>
-        <meshStandardMaterial color="#8a6844" roughness={0.55} />
+        <meshStandardMaterial color="#f2b41f" roughness={0.5} />
       </RoundedBox>
       {/* mesin kopi */}
       <group position={[-0.32, 0.95, -0.05]}>
@@ -750,14 +750,14 @@ export function TrophyShelf({ position, rotationY = 0 }) {
 
 /** Kursi santai kulit mewah */
 export function LuxuryArmchair({ position, rotationY = 0 }) {
-  const kulit = '#5a3220'
+  const kulit = '#33333a'
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <RoundedBox args={[0.74, 0.3, 0.68]} radius={0.05} smoothness={4} position={[0, 0.4, 0]} castShadow>
         <meshStandardMaterial color={kulit} roughness={0.55} />
       </RoundedBox>
       <RoundedBox args={[0.6, 0.1, 0.52]} radius={0.04} smoothness={4} position={[0, 0.52, 0.05]} castShadow>
-        <meshStandardMaterial color="#6d3f27" roughness={0.5} />
+        <meshStandardMaterial color="#3e3e46" roughness={0.5} />
       </RoundedBox>
       <RoundedBox args={[0.74, 0.72, 0.18]} radius={0.05} smoothness={4} position={[0, 0.82, -0.3]} rotation={[-0.12, 0, 0]} castShadow>
         <meshStandardMaterial color={kulit} roughness={0.55} />
@@ -766,7 +766,7 @@ export function LuxuryArmchair({ position, rotationY = 0 }) {
         <group key={s}>
           <mesh position={[s * 0.4, 0.62, 0]} castShadow>
             <boxGeometry args={[0.14, 0.42, 0.66]} />
-            <meshStandardMaterial color="#4c2a18" roughness={0.55} />
+            <meshStandardMaterial color="#2b2b31" roughness={0.55} />
           </mesh>
           <mesh position={[s * 0.3, 0.08, 0.2]} castShadow>
             <cylinderGeometry args={[0.025, 0.02, 0.16, 8]} />

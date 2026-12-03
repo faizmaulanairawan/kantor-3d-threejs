@@ -13,16 +13,18 @@ function canvasTexture(w, h, draw) {
 }
 
 /** Lantai papan kayu prosedural */
-export function woodTexture() {
+export function woodTexture(dark = false) {
   const tex = canvasTexture(512, 512, (ctx, w, h) => {
-    const browns = ['#c9a26d', '#c09a5f', '#d2ab74', '#c59e66', '#bb9257']
+    const browns = dark
+      ? ['#2e2e33', '#2a2a2f', '#323238', '#2c2c31', '#28282d']
+      : ['#c9a26d', '#c09a5f', '#d2ab74', '#c59e66', '#bb9257']
     const rows = 6
     const rh = h / rows
     for (let r = 0; r < rows; r++) {
       ctx.fillStyle = browns[r % browns.length]
       ctx.fillRect(0, r * rh, w, rh)
       // serat kayu
-      ctx.strokeStyle = 'rgba(70,45,20,0.25)'
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(70,45,20,0.25)'
       for (let i = 0; i < 14; i++) {
         ctx.beginPath()
         const y = r * rh + Math.random() * rh
@@ -31,7 +33,7 @@ export function woodTexture() {
         ctx.stroke()
       }
       // sambungan papan
-      ctx.fillStyle = 'rgba(50,30,12,0.55)'
+      ctx.fillStyle = dark ? 'rgba(8,8,10,0.6)' : 'rgba(50,30,12,0.55)'
       ctx.fillRect(0, r * rh, w, 2)
       const joint = ((r * 197) % 380) + 40
       ctx.fillRect(joint, r * rh, 2, rh)

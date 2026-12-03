@@ -4,7 +4,7 @@
 
 export const WORKSTATIONS = [
   {
-    id: 'meja-1', kind: 'meja', hasAgent: true, chairColor: '#5b3a5e',
+    id: 'meja-1', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'penulis',
     name: 'Sinta Maharani', role: 'Penulis',
     skill: 'Menulis surat, caption, artikel, deskripsi produk, dan teks promosi.',
@@ -13,7 +13,7 @@ export const WORKSTATIONS = [
     position: [-5.6, 0, -4],
   },
   {
-    id: 'meja-2', kind: 'meja', hasAgent: true, chairColor: '#34506b',
+    id: 'meja-2', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'riset',
     name: 'Bimo Prasetyo', role: 'Peneliti',
     skill: 'Menyusun riset dan ringkasan topik secara terstruktur.',
@@ -22,7 +22,7 @@ export const WORKSTATIONS = [
     position: [0, 0, -4],
   },
   {
-    id: 'meja-3', kind: 'meja', hasAgent: true, chairColor: '#34506b',
+    id: 'meja-3', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'perencana',
     name: 'Raka Aditya', role: 'Perencana',
     skill: 'Menyusun rencana kerja, langkah-langkah, jadwal, dan prioritas.',
@@ -31,7 +31,7 @@ export const WORKSTATIONS = [
     position: [5.6, 0, -4],
   },
   {
-    id: 'meja-4', kind: 'meja', hasAgent: true, chairColor: '#2f4f4f',
+    id: 'meja-4', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'analis',
     name: 'Dewi Anggraini', role: 'Analis',
     skill: 'Menganalisis masalah/data, pro-kontra, risiko, dan rekomendasi.',
@@ -40,7 +40,7 @@ export const WORKSTATIONS = [
     position: [-5.6, 0, -0.5],
   },
   {
-    id: 'meja-5', kind: 'meja', hasAgent: true, chairColor: '#6b3a2a',
+    id: 'meja-5', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'devweb',
     name: 'Galih Nugraha', role: 'Pengembang Web',
     skill: 'Menulis kode HTML, CSS, JavaScript, dan React yang lengkap.',
@@ -49,7 +49,7 @@ export const WORKSTATIONS = [
     position: [0, 0, -0.5],
   },
   {
-    id: 'meja-6', kind: 'meja', hasAgent: true, chairColor: '#2f4f4f',
+    id: 'meja-6', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'devandroid',
     name: 'Nadia Safitri', role: 'Pengembang Android',
     skill: 'Menulis kode aplikasi Android dengan Kotlin dan XML.',
@@ -65,7 +65,7 @@ export const WALKERS = [
     status: 'Sedang berkeliling mengantar map dokumen',
     shirt: '#d69e2e', pants: '#4a3b28', skin: '#b57a4e', hairColor: '#17120e',
     carry: 'folder', speed: 1.1, offset: 0,
-    path: [[-8, 2.8], [8, 2.8], [8, 5.4], [-8, 5.4]],
+    path: [[-3.8, 2.0], [8.45, 2.0], [8.45, 5.6], [-3.8, 5.6]],
   },
   {
     id: 'rina', kind: 'agen', name: 'Rina Marlina', role: 'Administrasi / HR',
@@ -79,7 +79,7 @@ export const WALKERS = [
     status: 'Sedang patroli memeriksa komputer yang bermasalah',
     shirt: '#4a6741', pants: '#22303a', skin: '#9c6b40', hairColor: '#0f0d0c',
     carry: 'none', speed: 1.25, offset: 7,
-    path: [[-7.5, -6.2], [7.5, -6.2], [7.5, 6.1], [-7.5, 6.1]],
+    path: [[-3.9, -6.2], [8.45, -6.2], [8.45, 5.55], [-3.9, 5.55]],
   },
 ]
 
