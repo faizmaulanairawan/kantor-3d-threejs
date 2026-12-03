@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { screenTexture, ultraTexture } from '../textures.js'
 
@@ -72,10 +73,9 @@ export function GamingChair({ position = [0, 0, 0], accent = '#e63946' }) {
         <meshStandardMaterial color="#3c4148" metalness={0.8} roughness={0.25} />
       </mesh>
       {/* dudukan + bantalan samping */}
-      <mesh position={[0, 0.5, 0]} castShadow>
-        <boxGeometry args={[0.56, 0.1, 0.56]} />
+      <RoundedBox args={[0.56, 0.1, 0.56]} radius={0.04} smoothness={4} position={[0, 0.5, 0]} castShadow>
         <meshStandardMaterial color={kulit} roughness={0.7} />
-      </mesh>
+      </RoundedBox>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * 0.29, 0.56, -0.02]} rotation={[0, 0, s * -0.18]} castShadow>
           <boxGeometry args={[0.09, 0.12, 0.5]} />
@@ -84,10 +84,9 @@ export function GamingChair({ position = [0, 0, 0], accent = '#e63946' }) {
       ))}
       {/* sandaran racing tinggi */}
       <group position={[0, 0.55, 0.3]} rotation={[-0.09, 0, 0]}>
-        <mesh position={[0, 0.48, 0]} castShadow>
-          <boxGeometry args={[0.54, 0.98, 0.1]} />
+        <RoundedBox args={[0.54, 0.98, 0.1]} radius={0.045} smoothness={4} position={[0, 0.48, 0]} castShadow>
           <meshStandardMaterial color={kulit} roughness={0.7} />
-        </mesh>
+        </RoundedBox>
         {[-1, 1].map((s) => (
           <mesh key={s} position={[s * 0.28, 0.52, -0.01]} rotation={[0, s * 0.15, 0]} castShadow>
             <boxGeometry args={[0.09, 0.8, 0.13]} />
@@ -205,14 +204,12 @@ function Monitor({ position, rotationY = 0, variant = 'code' }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {/* kaki lebar + leher monitor gaming */}
-      <mesh position={[0, 0.02, -0.04]} castShadow>
-        <boxGeometry args={[0.56, 0.035, 0.3]} />
+      <RoundedBox args={[0.56, 0.035, 0.3]} radius={0.015} smoothness={4} position={[0, 0.02, -0.04]} castShadow>
         <meshStandardMaterial color="#0c0e11" roughness={0.3} metalness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.17, -0.19]} rotation={[0.18, 0, 0]} castShadow>
-        <boxGeometry args={[0.09, 0.36, 0.06]} />
+      </RoundedBox>
+      <RoundedBox args={[0.09, 0.36, 0.06]} radius={0.02} smoothness={4} position={[0, 0.17, -0.19]} rotation={[0.18, 0, 0]} castShadow>
         <meshStandardMaterial color="#0c0e11" roughness={0.3} metalness={0.3} />
-      </mesh>
+      </RoundedBox>
       {/* panel melengkung */}
       <group position={[0, 0.52, 0]}>
         {/* rangka belakang */}
@@ -258,11 +255,10 @@ export function Workstation({
         onPointerOut={() => onHover(null)}
         onClick={(e) => { e.stopPropagation(); onSelect(data) }}
       >
-        {/* meja gaming hitam + strip RGB di tepi depan */}
-        <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.9, 0.07, 0.95]} />
-          <meshStandardMaterial color="#1d2026" roughness={0.35} />
-        </mesh>
+        {/* meja putih bersih ala render + strip RGB di tepi depan */}
+        <RoundedBox args={[1.9, 0.07, 0.95]} radius={0.02} smoothness={4} position={[0, 0.74, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#ece7db" roughness={0.38} />
+        </RoundedBox>
         <RGBStrip position={[0, 0.71, 0.485]} size={[1.86, 0.028, 0.02]} offset={data.id === 'meja-2' || data.id === 'meja-5' ? 0.4 : data.id === 'meja-3' || data.id === 'meja-6' ? 0.7 : 0.05} />
         {[-0.88, 0.88].map((x) => (
           <mesh key={x} position={[x, 0.37, 0]} castShadow>
@@ -271,10 +267,9 @@ export function Workstation({
           </mesh>
         ))}
         {/* unit laci */}
-        <mesh position={[-0.62, 0.42, 0]} castShadow>
-          <boxGeometry args={[0.5, 0.56, 0.7]} />
+        <RoundedBox args={[0.5, 0.56, 0.7]} radius={0.02} smoothness={4} position={[-0.62, 0.42, 0]} castShadow>
           <meshStandardMaterial color="#6b5a48" roughness={0.7} />
-        </mesh>
+        </RoundedBox>
         {[0.58, 0.42].map((y) => (
           <mesh key={y} position={[-0.62, y, 0.36]}>
             <boxGeometry args={[0.3, 0.025, 0.02]} />
@@ -315,10 +310,9 @@ export function Workstation({
         </group>
         {/* tower PC gaming: kaca + 3 kipas RGB */}
         <group position={[0.78, 0, 0.1]}>
-          <mesh position={[0, 0.36, 0]} castShadow>
-            <boxGeometry args={[0.24, 0.72, 0.55]} />
+          <RoundedBox args={[0.24, 0.72, 0.55]} radius={0.03} smoothness={4} position={[0, 0.36, 0]} castShadow>
             <meshStandardMaterial color="#14161a" roughness={0.25} metalness={0.4} />
-          </mesh>
+          </RoundedBox>
           <mesh position={[0, 0.36, 0.283]}>
             <planeGeometry args={[0.2, 0.66]} />
             <meshStandardMaterial color="#9fd4ff" transparent opacity={0.14} roughness={0.05} />
@@ -398,10 +392,9 @@ export function Plant({ position, scale = 1 }) {
 export function FilingCabinet({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.85, 0]} castShadow>
-        <boxGeometry args={[0.9, 1.7, 0.5]} />
+      <RoundedBox args={[0.9, 1.7, 0.5]} radius={0.02} smoothness={4} position={[0, 0.85, 0]} castShadow>
         <meshStandardMaterial color="#7d8894" metalness={0.35} roughness={0.45} />
-      </mesh>
+      </RoundedBox>
       {[1.42, 1.02, 0.62, 0.22].map((y) => (
         <group key={y}>
           <mesh position={[0, y, 0.26]}>
@@ -426,14 +419,12 @@ export function PrinterStation({ position, rotationY = 0 }) {
   })
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.35, 0]} castShadow>
-        <boxGeometry args={[0.8, 0.7, 0.55]} />
+      <RoundedBox args={[0.8, 0.7, 0.55]} radius={0.02} smoothness={4} position={[0, 0.35, 0]} castShadow>
         <meshStandardMaterial color="#5c4a36" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.82, 0]} castShadow>
-        <boxGeometry args={[0.62, 0.22, 0.48]} />
+      </RoundedBox>
+      <RoundedBox args={[0.62, 0.22, 0.48]} radius={0.03} smoothness={4} position={[0, 0.82, 0]} castShadow>
         <meshStandardMaterial color="#31363d" roughness={0.4} />
-      </mesh>
+      </RoundedBox>
       <mesh ref={paperRef} position={[0, 0.86, 0.3]} rotation={[0.5, 0, 0]}>
         <boxGeometry args={[0.3, 0.01, 0.24]} />
         <meshStandardMaterial color="#f5f2ea" />
@@ -451,25 +442,21 @@ export function Sofa({ position, rotationY = 0 }) {
   const c = '#7a4a3a'
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.32, 0]} castShadow>
-        <boxGeometry args={[1.9, 0.42, 0.8]} />
+      <RoundedBox args={[1.9, 0.42, 0.8]} radius={0.06} smoothness={4} position={[0, 0.32, 0]} castShadow>
         <meshStandardMaterial color={c} roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 0.72, -0.32]} castShadow>
-        <boxGeometry args={[1.9, 0.6, 0.22]} />
+      </RoundedBox>
+      <RoundedBox args={[1.9, 0.6, 0.22]} radius={0.06} smoothness={4} position={[0, 0.72, -0.32]} castShadow>
         <meshStandardMaterial color={c} roughness={0.95} />
-      </mesh>
+      </RoundedBox>
       {[-0.82, 0.82].map((x) => (
-        <mesh key={x} position={[x, 0.58, 0]} castShadow>
-          <boxGeometry args={[0.24, 0.55, 0.8]} />
+        <RoundedBox key={x} args={[0.24, 0.55, 0.8]} radius={0.05} smoothness={4} position={[x, 0.58, 0]} castShadow>
           <meshStandardMaterial color="#6d4232" roughness={0.95} />
-        </mesh>
+        </RoundedBox>
       ))}
       {[-0.42, 0.42].map((x) => (
-        <mesh key={x} position={[x, 0.56, 0.02]} castShadow>
-          <boxGeometry args={[0.72, 0.14, 0.62]} />
+        <RoundedBox key={x} args={[0.72, 0.14, 0.62]} radius={0.05} smoothness={4} position={[x, 0.56, 0.02]} castShadow>
           <meshStandardMaterial color="#8a5741" roughness={0.95} />
-        </mesh>
+        </RoundedBox>
       ))}
     </group>
   )
@@ -480,10 +467,9 @@ export function Bookshelf({ position, rotationY = 0 }) {
   const bookColors = ['#a4552f', '#2b6cb0', '#4c7a45', '#b83280', '#d69e2e', '#5b4a8a', '#2c7a7b', '#8a3b2e']
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 1.05, 0]} castShadow>
-        <boxGeometry args={[1.7, 2.1, 0.36]} />
+      <RoundedBox args={[1.7, 2.1, 0.36]} radius={0.02} smoothness={4} position={[0, 1.05, 0]} castShadow>
         <meshStandardMaterial color="#6e5136" roughness={0.7} />
-      </mesh>
+      </RoundedBox>
       {[0.45, 1.0, 1.55].map((y, r) => (
         <group key={y}>
           <mesh position={[0, y - 0.16, 0.05]}>
@@ -515,10 +501,9 @@ export function Bookshelf({ position, rotationY = 0 }) {
 export function WaterDispenser({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.5, 0]} castShadow>
-        <boxGeometry args={[0.36, 1, 0.36]} />
+      <RoundedBox args={[0.36, 1, 0.36]} radius={0.03} smoothness={4} position={[0, 0.5, 0]} castShadow>
         <meshStandardMaterial color="#dfe3e6" roughness={0.4} />
-      </mesh>
+      </RoundedBox>
       <mesh position={[0, 0.78, 0.19]}>
         <boxGeometry args={[0.26, 0.16, 0.02]} />
         <meshStandardMaterial color="#3a4048" roughness={0.4} />
@@ -546,14 +531,12 @@ export function WaterDispenser({ position, rotationY = 0 }) {
 export function CoffeeStation({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.3, 0.9, 0.55]} />
+      <RoundedBox args={[1.3, 0.9, 0.55]} radius={0.02} smoothness={4} position={[0, 0.45, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#5c4a36" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.92, 0]} castShadow>
-        <boxGeometry args={[1.36, 0.05, 0.6]} />
+      </RoundedBox>
+      <RoundedBox args={[1.36, 0.05, 0.6]} radius={0.015} smoothness={4} position={[0, 0.92, 0]} castShadow>
         <meshStandardMaterial color="#8a6844" roughness={0.55} />
-      </mesh>
+      </RoundedBox>
       {/* mesin kopi */}
       <group position={[-0.32, 0.95, -0.05]}>
         <mesh position={[0, 0.22, 0]} castShadow>
@@ -679,10 +662,9 @@ function Fish({ color, speed, phase, y, radius = 0.5 }) {
 export function Aquarium({ position, rotationY = 0 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.38, 0]} castShadow>
-        <boxGeometry args={[1.8, 0.76, 0.62]} />
+      <RoundedBox args={[1.8, 0.76, 0.62]} radius={0.02} smoothness={4} position={[0, 0.38, 0]} castShadow>
         <meshStandardMaterial color="#20242a" roughness={0.25} metalness={0.3} />
-      </mesh>
+      </RoundedBox>
       <mesh position={[0, 0.79, 0]}>
         <boxGeometry args={[1.86, 0.05, 0.68]} />
         <meshStandardMaterial color="#c9a227" metalness={0.85} roughness={0.3} />
@@ -739,10 +721,9 @@ export function TrophyShelf({ position, rotationY = 0 }) {
   )
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.95, 0]} castShadow>
-        <boxGeometry args={[1.5, 1.9, 0.38]} />
+      <RoundedBox args={[1.5, 1.9, 0.38]} radius={0.02} smoothness={4} position={[0, 0.95, 0]} castShadow>
         <meshStandardMaterial color="#2a2118" roughness={0.35} />
-      </mesh>
+      </RoundedBox>
       {[0.5, 1.05, 1.6].map((y) => (
         <mesh key={y} position={[0, y, 0.08]}>
           <boxGeometry args={[1.36, 0.035, 0.3]} />
@@ -772,18 +753,15 @@ export function LuxuryArmchair({ position, rotationY = 0 }) {
   const kulit = '#5a3220'
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.4, 0]} castShadow>
-        <boxGeometry args={[0.74, 0.3, 0.68]} />
+      <RoundedBox args={[0.74, 0.3, 0.68]} radius={0.05} smoothness={4} position={[0, 0.4, 0]} castShadow>
         <meshStandardMaterial color={kulit} roughness={0.55} />
-      </mesh>
-      <mesh position={[0, 0.52, 0.05]} castShadow>
-        <boxGeometry args={[0.6, 0.1, 0.52]} />
+      </RoundedBox>
+      <RoundedBox args={[0.6, 0.1, 0.52]} radius={0.04} smoothness={4} position={[0, 0.52, 0.05]} castShadow>
         <meshStandardMaterial color="#6d3f27" roughness={0.5} />
-      </mesh>
-      <mesh position={[0, 0.82, -0.3]} rotation={[-0.12, 0, 0]} castShadow>
-        <boxGeometry args={[0.74, 0.72, 0.18]} />
+      </RoundedBox>
+      <RoundedBox args={[0.74, 0.72, 0.18]} radius={0.05} smoothness={4} position={[0, 0.82, -0.3]} rotation={[-0.12, 0, 0]} castShadow>
         <meshStandardMaterial color={kulit} roughness={0.55} />
-      </mesh>
+      </RoundedBox>
       {[-1, 1].map((s) => (
         <group key={s}>
           <mesh position={[s * 0.4, 0.62, 0]} castShadow>

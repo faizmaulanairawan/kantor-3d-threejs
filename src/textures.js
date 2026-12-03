@@ -105,12 +105,12 @@ export function ultraTexture(flipped = false) {
 export function skyTexture() {
   return canvasTexture(64, 512, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h)
-    g.addColorStop(0, '#131e38')
-    g.addColorStop(0.36, '#2f4a76')
-    g.addColorStop(0.5, '#77688a')
-    g.addColorStop(0.57, '#e8975a')
-    g.addColorStop(0.63, '#8a5a38')
-    g.addColorStop(1, '#241c15')
+    g.addColorStop(0, '#33415e')
+    g.addColorStop(0.4, '#5d7191')
+    g.addColorStop(0.54, '#a8b6c2')
+    g.addColorStop(0.59, '#e8c9a0')
+    g.addColorStop(0.65, '#8a6a4d')
+    g.addColorStop(1, '#2a2320')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, w, h)
   })

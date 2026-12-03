@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, SoftShadows } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette, BrightnessContrast } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, Vignette, BrightnessContrast, SSAO } from '@react-three/postprocessing'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import * as THREE from 'three'
 import OfficeScene from './components/OfficeScene.jsx'
@@ -18,7 +18,7 @@ function StudioEnv() {
     const pmrem = new THREE.PMREMGenerator(gl)
     const rt = pmrem.fromScene(new RoomEnvironment(), 0.04)
     scene.environment = rt.texture
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.35
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5
     return () => {
       scene.environment = null
       rt.dispose()
@@ -320,7 +320,7 @@ export default function App() {
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.12 }}
+        gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.15 }}
         camera={{ position: PRESETS.umum.pos, fov: 35, near: 0.1, far: 120 }}
         onPointerMissed={() => setSelected(null)}
       >
@@ -346,8 +346,9 @@ export default function App() {
           target={PRESETS.umum.target}
         />
         <CameraRig preset={preset} />
-        {/* Sentuhan akhir ala render: cahaya mekar halus, kontras film, vignette */}
-        <EffectComposer multisampling={4}>
+        {/* Sentuhan akhir ala render: AO layar, cahaya mekar halus, kontras film, vignette */}
+        <EffectComposer multisampling={4} enableNormalPass>
+          <SSAO radius={0.16} luminanceInfluence={0.55} distanceThreshold={0.6} distanceFalloff={0.4} rangeThreshold={0.4} rangeFalloff={0.25} />
           <Bloom intensity={0.38} luminanceThreshold={0.52} luminanceSmoothing={0.25} mipmapBlur />
           <BrightnessContrast brightness={0.0} contrast={0.07} />
           <Vignette eskil={false} offset={0.2} darkness={0.58} />

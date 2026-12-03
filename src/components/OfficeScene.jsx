@@ -138,16 +138,16 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
   const wood = useMemo(() => woodTexture(), [])
   return (
     <>
-      <color attach="background" args={['#10131a']} />
-      <fog attach="fog" args={['#1d2534', 30, 85]} />
+      <color attach="background" args={['#14161a']} />
+      <fog attach="fog" args={['#39434f', 34, 85]} />
 
-      {/* cahaya senja dramatis ala diorama */}
-      <hemisphereLight args={['#8fa5c8', '#4a3a28', 0.55]} />
-      <ambientLight intensity={0.22} />
+      {/* cahaya studio terang ala render diorama */}
+      <hemisphereLight args={['#e6edf5', '#7a6248', 0.8]} />
+      <ambientLight intensity={0.3} />
       <directionalLight
-        position={[-6, 10, -7]}
-        intensity={1.5}
-        color="#ffb26b"
+        position={[7, 12, 6]}
+        intensity={1.7}
+        color="#ffe3c0"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-13}
