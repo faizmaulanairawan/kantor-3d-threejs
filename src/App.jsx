@@ -46,17 +46,33 @@ const panelStyle = {
   boxShadow: '0 10px 30px rgba(74, 46, 20, 0.28)',
 }
 
-const btnStyle = (active) => ({
-  background: active ? 'linear-gradient(135deg, #d2691e, #b44a12)' : 'rgba(255, 249, 240, 0.92)',
-  color: active ? '#fff' : '#5a3a20',
-  border: '1px solid rgba(176, 124, 74, 0.55)',
+/* Tombol di navbar atas */
+const navBtnStyle = (active) => ({
+  background: active ? '#fff7ec' : 'rgba(255, 255, 255, 0.16)',
+  color: active ? '#9c4410' : '#ffffff',
+  border: '1px solid rgba(255, 255, 255, 0.4)',
   borderRadius: 999,
   padding: '8px 14px',
   cursor: 'pointer',
   fontSize: 13,
-  fontWeight: 600,
+  fontWeight: 700,
   fontFamily: 'system-ui, sans-serif',
-  boxShadow: '0 3px 10px rgba(74, 46, 20, 0.18)',
+  whiteSpace: 'nowrap',
+  transition: 'background 0.15s, color 0.15s',
+})
+
+/* Tombol pilihan kamera (segmented) di navbar */
+const segBtnStyle = (active) => ({
+  background: active ? '#fff7ec' : 'transparent',
+  color: active ? '#9c4410' : '#ffffff',
+  border: 'none',
+  borderRadius: 999,
+  padding: '6px 12px',
+  cursor: 'pointer',
+  fontSize: 12.5,
+  fontWeight: 700,
+  fontFamily: 'system-ui, sans-serif',
+  whiteSpace: 'nowrap',
 })
 
 /* ===== Proyek Tim: satu proyek besar dikerjakan bersama sesuai keahlian ===== */
@@ -306,43 +322,49 @@ export default function App() {
         <CameraRig preset={preset} />
       </Canvas>
 
-      {/* Kartu judul */}
-      <div style={{ ...panelStyle, position: 'absolute', top: 14, left: 14, maxWidth: 340, padding: 0, overflow: 'hidden' }}>
-        <div style={{ background: 'linear-gradient(135deg, #d2691e, #9c4410)', color: '#fff', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 11 }}>
-          <div style={{ fontSize: 26, background: 'rgba(255,255,255,0.18)', borderRadius: 12, width: 46, height: 46, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏢</div>
+      {/* Navbar atas: logo + menu utama + pilihan kamera */}
+      <div
+        style={{
+          position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          flexWrap: 'wrap', gap: '8px 14px', padding: '10px 16px',
+          background: 'linear-gradient(135deg, #d2691e, #9c4410)',
+          color: '#fff', fontFamily: 'system-ui, sans-serif',
+          boxShadow: '0 6px 22px rgba(74, 46, 20, 0.35)',
+          borderBottom: '1px solid rgba(0,0,0,0.12)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+          <div style={{ fontSize: 24, background: 'rgba(255,255,255,0.18)', borderRadius: 12, width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏢</div>
           <div>
             <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>Kantor 3D</div>
-            <div style={{ fontSize: 12, opacity: 0.92 }}>Agen AI Sungguhan · Website & Android</div>
+            <div style={{ fontSize: 11.5, opacity: 0.92 }}>Agen AI Sungguhan · Website &amp; Android</div>
           </div>
         </div>
-        <div style={{ padding: '10px 16px 13px', fontSize: 12.5, color: '#6b5138', lineHeight: 1.5 }}>
-          Enam agen AI di meja kerja bisa diberi <b>tugas sungguhan</b> — satu per satu,
-          atau jalankan <b>🤝 Proyek Tim</b> supaya satu proyek besar dikerjakan bersama-sama
-          sesuai keahlian masing-masing.
-        </div>
-      </div>
-
-      {/* Kontrol */}
-      <div style={{ position: 'absolute', top: 14, right: 14, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 540 }}>
-        <button style={btnStyle(!playing)} onClick={() => setPlaying((p) => !p)}>
-          {playing ? '⏸ Jeda Animasi' : '▶ Putar Animasi'}
-        </button>
-        <button style={btnStyle(showProyek)} onClick={() => { setShowProyek((s) => !s); setShowResults(false) }}>
-          🤝 Proyek Tim{proyek?.berjalan ? ' · berjalan…' : ''}
-        </button>
-        <button style={btnStyle(showResults)} onClick={() => { setShowResults((s) => !s); setShowProyek(false) }}>
-          📋 Hasil Pekerjaan ({tasks.length}){runningCount ? ` · ${runningCount} berjalan` : ''}
-        </button>
-        {Object.entries(PRESETS).map(([key, p]) => (
-          <button key={key} style={btnStyle(activePreset === key)} onClick={() => goPreset(key)}>
-            📷 {p.label}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button style={navBtnStyle(!playing)} onClick={() => setPlaying((p) => !p)}>
+            {playing ? '⏸ Jeda' : '▶ Putar'}
           </button>
-        ))}
+          <button style={navBtnStyle(showProyek)} onClick={() => { setShowProyek((s) => !s); setShowResults(false) }}>
+            🤝 Proyek Tim{proyek?.berjalan ? ' · berjalan…' : ''}
+          </button>
+          <button style={navBtnStyle(showResults)} onClick={() => { setShowResults((s) => !s); setShowProyek(false) }}>
+            📋 Hasil Pekerjaan ({tasks.length}){runningCount ? ` · ${runningCount} berjalan` : ''}
+          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'rgba(0,0,0,0.18)', borderRadius: 999, padding: 3 }}>
+            <span style={{ fontSize: 12.5, padding: '0 4px 0 8px' }}>📷</span>
+            {Object.entries(PRESETS).map(([key, p]) => (
+              <button key={key} style={segBtnStyle(activePreset === key)} onClick={() => goPreset(key)}>
+                {key === 'umum' ? 'Umum' : key === 'meja' ? 'Meja' : 'Rapat'}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Panel Hasil Pekerjaan */}
       {showResults && (
-        <div style={{ ...panelStyle, position: 'absolute', top: 64, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
+        <div style={{ ...panelStyle, position: 'absolute', top: 78, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>📋 Hasil Pekerjaan</div>
             <button onClick={() => setShowResults(false)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup hasil">✕</button>
@@ -395,7 +417,7 @@ export default function App() {
 
       {/* Panel Proyek Tim */}
       {showProyek && (
-        <div style={{ ...panelStyle, position: 'absolute', top: 64, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
+        <div style={{ ...panelStyle, position: 'absolute', top: 78, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>🤝 Proyek Tim</div>
             <button onClick={() => setShowProyek(false)} style={{ background: 'transparent', border: 'none', color: '#b44a12', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup proyek tim">✕</button>
