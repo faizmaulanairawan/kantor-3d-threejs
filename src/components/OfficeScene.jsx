@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { ContactShadows, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { woodTexture, whiteboardTexture, posterTexture, logoTexture, plateTexture } from '../textures.js'
-import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, BeanBag, Chandelier, Aquarium, TrophyShelf, LuxuryArmchair, GlassCoffeeTable, GoldFloorLamp } from './Furniture.jsx'
+import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, LuxuryArmchair, GlassCoffeeTable, GoldFloorLamp, GamingChair } from './Furniture.jsx'
 import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
@@ -256,10 +256,241 @@ function NightOutside() {
   )
 }
 
+
+/**
+ * Rohangan direktur kaca: tapak x -9.85..-4.9, z -6.85..-1.5.
+ * Panto di témbok wetan (x=-4.9) lolongkrang z -3.6..-2.6, tihang kuningan.
+ */
+function GlassOffice() {
+  const H = 2.7
+  const FRAME = '#17181c'
+  const BRASS = '#c9a227'
+  const glass = (args, pos) => (
+    <mesh position={pos}>
+      <boxGeometry args={args} />
+      <meshStandardMaterial color="#bcd8e2" transparent opacity={0.16} roughness={0.06} metalness={0.1} side={THREE.DoubleSide} depthWrite={false} />
+    </mesh>
+  )
+  const post = (x, z, color = FRAME) => (
+    <mesh key={`${x}-${z}-${color}`} position={[x, H / 2, z]} castShadow>
+      <boxGeometry args={[0.07, H, 0.07]} />
+      <meshStandardMaterial color={color} roughness={0.4} metalness={0.3} />
+    </mesh>
+  )
+  return (
+    <group>
+      {/* kaca kidul (z=-1.5) */}
+      {glass([4.95, H, 0.03], [-7.375, H / 2, -1.5])}
+      <mesh position={[-7.375, H + 0.02, -1.5]} castShadow>
+        <boxGeometry args={[5.02, 0.09, 0.08]} />
+        <meshStandardMaterial color={FRAME} roughness={0.4} metalness={0.3} />
+      </mesh>
+      <mesh position={[-7.375, 0.03, -1.5]}>
+        <boxGeometry args={[5.02, 0.06, 0.06]} />
+        <meshStandardMaterial color={FRAME} roughness={0.4} />
+      </mesh>
+      {/* kaca wetan (x=-4.9): dua ruas + lolongkrang panto */}
+      {glass([0.03, H, 3.25], [-4.9, H / 2, -5.225])}
+      {glass([0.03, H, 1.1], [-4.9, H / 2, -2.05])}
+      <mesh position={[-4.9, H + 0.02, -4.175]} castShadow>
+        <boxGeometry args={[0.08, 0.09, 5.42]} />
+        <meshStandardMaterial color={FRAME} roughness={0.4} metalness={0.3} />
+      </mesh>
+      <mesh position={[-4.9, 0.03, -5.225]}>
+        <boxGeometry args={[0.06, 0.06, 3.25]} />
+        <meshStandardMaterial color={FRAME} roughness={0.4} />
+      </mesh>
+      <mesh position={[-4.9, 0.03, -2.05]}>
+        <boxGeometry args={[0.06, 0.06, 1.1]} />
+        <meshStandardMaterial color={FRAME} roughness={0.4} />
+      </mesh>
+      {post(-9.85, -1.5)}
+      {post(-7.375, -1.5)}
+      {post(-4.9, -1.5)}
+      {post(-4.9, -6.85)}
+      {post(-4.9, -3.6, BRASS)}
+      {post(-4.9, -2.6, BRASS)}
+    </group>
+  )
+}
+
+/** Eusi rohangan direktur: meja eksekutif, korsi tamu, sofa, lomari buku */
+function DirectorRoom() {
+  return (
+    <group>
+      <group position={[-7.3, 0, -4.55]}>
+        <RoundedBox args={[1.9, 0.06, 0.85]} radius={0.02} smoothness={4} position={[0, 0.74, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#6b4a2f" roughness={0.45} />
+        </RoundedBox>
+        {[-0.9, 0.9].map((x) => (
+          <mesh key={x} position={[x, 0.37, 0]} castShadow>
+            <boxGeometry args={[0.07, 0.72, 0.8]} />
+            <meshStandardMaterial color="#54382a" roughness={0.6} />
+          </mesh>
+        ))}
+        <group position={[0.25, 0.77, 0.1]} rotation={[0, 0.4, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.36, 0.02, 0.25]} />
+            <meshStandardMaterial color="#22262b" />
+          </mesh>
+          <mesh position={[0, 0.11, -0.12]} rotation={[-0.35, 0, 0]} castShadow>
+            <boxGeometry args={[0.36, 0.24, 0.015]} />
+            <meshStandardMaterial color="#3d4756" emissive="#274b73" emissiveIntensity={0.7} />
+          </mesh>
+        </group>
+        <mesh position={[-0.55, 0.79, 0.15]} rotation={[0, 0.2, 0]} castShadow>
+          <boxGeometry args={[0.24, 0.03, 0.3]} />
+          <meshStandardMaterial color="#8a2f23" roughness={0.7} />
+        </mesh>
+      </group>
+      <GamingChair position={[-7.3, 0, -5.45]} rotationY={Math.PI} accent="#3a3f47" />
+      <MeetingChair position={[-7.85, 0, -3.6]} rotationY={Math.PI} />
+      <MeetingChair position={[-6.75, 0, -3.6]} rotationY={Math.PI} />
+      <Sofa position={[-9.3, 0, -2.5]} rotationY={Math.PI / 2} />
+      <GoldFloorLamp position={[-8.6, 0, -6.35]} />
+      <Bookshelf position={[-9.55, 0, -5.5]} rotationY={Math.PI / 2} />
+    </group>
+  )
+}
+
+/** Lomari loker karyawan di témbok katuhu */
+function Lockers() {
+  return (
+    <group position={[9.7, 0, -2.35]}>
+      <mesh position={[0, 0.95, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.45, 1.9, 6.4]} />
+        <meshStandardMaterial color="#7d8ca3" roughness={0.5} metalness={0.35} />
+      </mesh>
+      {[-2.66, -1.78, -0.9, -0.02, 0.86, 1.74, 2.62].map((z) => (
+        <group key={z} position={[-0.235, 0, z]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.03, 1.78, 0.8]} />
+            <meshStandardMaterial color="#7486a0" roughness={0.45} metalness={0.35} />
+          </mesh>
+          <mesh position={[-0.03, 0.1, 0.28]}>
+            <boxGeometry args={[0.02, 0.16, 0.03]} />
+            <meshStandardMaterial color="#2e3440" roughness={0.4} metalness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.55, 0]}>
+            <boxGeometry args={[0.012, 0.3, 0.5]} />
+            <meshStandardMaterial color="#5d6f88" roughness={0.5} metalness={0.3} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** Pantry: konter dapur, kulkas, meja luhur + bangku */
+function Pantry() {
+  return (
+    <group>
+      <group position={[7.6, 0, 6.6]}>
+        <RoundedBox args={[3.6, 0.92, 0.7]} radius={0.03} smoothness={4} position={[0, 0.46, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#e8e1d2" roughness={0.8} />
+        </RoundedBox>
+        <RoundedBox args={[3.75, 0.05, 0.85]} radius={0.02} smoothness={4} position={[0, 0.95, 0]} castShadow>
+          <meshStandardMaterial color="#c9a26d" roughness={0.5} />
+        </RoundedBox>
+        {/* mesin kopi mini + teko + mangkok buah di konter */}
+        <group position={[-1.25, 0.98, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.42, 0.46, 0.36]} />
+            <meshStandardMaterial color="#2b2f36" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0.1, 0.19]}>
+            <boxGeometry args={[0.3, 0.18, 0.01]} />
+            <meshBasicMaterial color="#9fd4ff" toneMapped={false} />
+          </mesh>
+        </group>
+        <mesh position={[-0.5, 1.08, 0.05]} castShadow>
+          <cylinderGeometry args={[0.07, 0.09, 0.2, 12]} />
+          <meshStandardMaterial color="#c8ccd2" metalness={0.6} roughness={0.3} />
+        </mesh>
+        <group position={[0.6, 0.98, 0]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.19, 0.1, 0.07, 14]} />
+            <meshStandardMaterial color="#8a5a34" roughness={0.7} />
+          </mesh>
+          {[[0, 0.1, 0], [0.11, 0.09, 0.05], [-0.1, 0.09, -0.04]].map(([x, y, z], i) => (
+            <mesh key={i} position={[x, y, z]} castShadow>
+              <sphereGeometry args={[0.055, 10, 8]} />
+              <meshStandardMaterial color={i === 1 ? '#d98a2b' : '#c23b2a'} roughness={0.6} />
+            </mesh>
+          ))}
+        </group>
+        <mesh position={[1.35, 1.03, 0]} castShadow>
+          <boxGeometry args={[0.3, 0.1, 0.24]} />
+          <meshStandardMaterial color="#f5f2ea" roughness={0.9} />
+        </mesh>
+      </group>
+      {/* kulkas di juru katuhu hareup */}
+      <group position={[9.55, 0, 5.75]} rotation={[0, -Math.PI / 2, 0]}>
+        <RoundedBox args={[0.85, 1.9, 0.7]} radius={0.03} smoothness={4} position={[0, 0.95, 0]} castShadow>
+          <meshStandardMaterial color="#c8ccd2" metalness={0.45} roughness={0.35} />
+        </RoundedBox>
+        <mesh position={[0.36, 1.25, 0.36]}>
+          <boxGeometry args={[0.03, 0.5, 0.04]} />
+          <meshStandardMaterial color="#7a7f86" metalness={0.6} roughness={0.3} />
+        </mesh>
+      </group>
+      {/* meja luhur + 3 bangku */}
+      <group position={[7.6, 0, 4.3]}>
+        <mesh position={[0, 1.04, 0]} castShadow>
+          <cylinderGeometry args={[0.58, 0.58, 0.045, 22]} />
+          <meshStandardMaterial color="#c9a26d" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.52, 0]}>
+          <cylinderGeometry args={[0.04, 0.04, 1.0, 10]} />
+          <meshStandardMaterial color="#3c4148" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.025, 0]}>
+          <cylinderGeometry args={[0.3, 0.32, 0.05, 18]} />
+          <meshStandardMaterial color="#3c4148" metalness={0.5} roughness={0.4} />
+        </mesh>
+        {[0.5, 2.6, 4.7].map((a) => (
+          <group key={a} position={[Math.cos(a) * 0.88, 0, Math.sin(a) * 0.88]}>
+            <mesh position={[0, 0.68, 0]} castShadow>
+              <cylinderGeometry args={[0.19, 0.19, 0.05, 14]} />
+              <meshStandardMaterial color="#54382a" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.34, 0]}>
+              <cylinderGeometry args={[0.03, 0.03, 0.66, 8]} />
+              <meshStandardMaterial color="#3c4148" metalness={0.5} roughness={0.4} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+/** Kotak pepelakan pamisah antar baris meja */
+function Planter({ position }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.21, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.7, 0.42, 0.4]} />
+        <meshStandardMaterial color="#9aa3ab" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.5, 0]}>
+        <boxGeometry args={[1.62, 0.2, 0.33]} />
+        <meshStandardMaterial color="#4c7a45" roughness={1} />
+      </mesh>
+      {[-0.58, 0, 0.58].map((x) => (
+        <mesh key={x} position={[x, 0.67, 0]} castShadow>
+          <sphereGeometry args={[0.16, 10, 8]} />
+          <meshStandardMaterial color="#5d8a52" roughness={1} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 /** Meja resepsi di hareup rohangan + pelat RESEPSI */
 function Reception({ plate }) {
   return (
-    <group position={[2.8, 0, 6.5]}>
+    <group position={[0.2, 0, 6.5]}>
       <RoundedBox args={[2.3, 1.02, 0.62]} radius={0.03} smoothness={4} position={[0, 0.51, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#ece5d5" roughness={0.8} />
       </RoundedBox>
@@ -288,6 +519,7 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
   const logo = useMemo(() => logoTexture(), [])
   const plateRapat = useMemo(() => plateTexture('RUANG RAPAT'), [])
   const plateResepsi = useMemo(() => plateTexture('RESEPSI'), [])
+  const plateDirektur = useMemo(() => plateTexture('RUANG DIREKTUR'), [])
   return (
     <>
       <color attach="background" args={['#18293f']} />
@@ -329,8 +561,8 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
         <meshStandardMaterial map={wood} roughness={0.75} />
       </mesh>
       {/* karpet ubin kantor di zona meja gawé */}
-      <mesh position={[0, 0.004, -2.85]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[19.2, 7.4]} />
+      <mesh position={[1.4, 0.004, -2.05]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[11.5, 7.6]} />
         <meshStandardMaterial color="#66727f" roughness={1} />
       </mesh>
 
@@ -346,6 +578,11 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
         <planeGeometry args={[1.15, 0.29]} />
         <meshBasicMaterial map={plateRapat} toneMapped={false} />
       </mesh>
+      {/* pelat RUANG DIREKTUR di luhur pantona */}
+      <mesh position={[-4.86, 2.42, -3.1]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[1.5, 0.29]} />
+        <meshBasicMaterial map={plateDirektur} toneMapped={false} />
+      </mesh>
       <LeftWallDecor />
 
       {/* balok langit-langit + lampu gantung */}
@@ -355,9 +592,11 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
           <meshStandardMaterial color="#d9cfb6" roughness={0.7} />
         </mesh>
       ))}
-      {[-5.6, 0, 5.6].map((x) =>
-        [-4, -0.5].map((z) => <HangingLamp key={`${x}-${z}`} position={[x, 3.15, z]} />),
+      {[-2.2, 1.4, 5.0].map((x) =>
+        [-3.9, -0.6].map((z) => <HangingLamp key={`${x}-${z}`} position={[x, 3.15, z]} />),
       )}
+      <HangingLamp position={[-7.3, 3.15, -4.4]} />
+      <HangingLamp position={[7.6, 3.15, 4.3]} />
 
       {/* stasiun kerja + agen duduk */}
       {WORKSTATIONS.map((w, i) => (
@@ -414,33 +653,34 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
       {/* rohangan rapat kaca + meja rapat koneng + layar presentasi di jerona */}
       <GlassRoom />
       <MeetingCorner />
+      <GlassOffice />
+      <DirectorRoom />
       <WallTV position={[-9.84, 2.1, 4.6]} rotationY={Math.PI / 2} />
       {/* area santai disusun rapih: sofa nyanghareup ka dua kursi kulit, meja kaca di tengah */}
-      <Sofa position={[9.05, 0, 4.9]} rotationY={-Math.PI / 2} />
+      <LuxuryArmchair position={[-2.55, 0, 5.9]} rotationY={Math.PI / 2} />
       {/* karpet di area santai */}
-      <mesh position={[7.5, 0.012, 4.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[5.2, 3.6]} />
+      <mesh position={[-2.0, 0.012, 5.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[3.2, 2.4]} />
         <meshStandardMaterial color="#b08968" roughness={1} />
       </mesh>
-      <GlassCoffeeTable position={[7.6, 0, 4.9]} rotationY={0} />
-      <LuxuryArmchair position={[6.1, 0, 4.15]} rotationY={Math.PI / 2} />
-      <LuxuryArmchair position={[6.1, 0, 5.65]} rotationY={Math.PI / 2} />
-      <GoldFloorLamp position={[9.45, 0, 3.35]} />
-      <Aquarium position={[-3.4, 0, 6.3]} rotationY={0.06} />
-      <TrophyShelf position={[9.5, 0, 0.9]} rotationY={-Math.PI / 2} />
+      <GlassCoffeeTable position={[-2.0, 0, 5.9]} rotationY={0} />
+      <LuxuryArmchair position={[-1.45, 0, 5.9]} rotationY={-Math.PI / 2} />
       <Reception plate={plateResepsi} />
+      <Planter position={[-2.2, 0, -2.25]} />
+      <Planter position={[1.4, 0, -2.25]} />
+      <Planter position={[5.0, 0, -2.25]} />
       <FilingCabinet position={[-8.6, 0, -6.6]} rotationY={0} />
       <FilingCabinet position={[-7.6, 0, -6.6]} rotationY={0} />
       <FilingCabinet position={[6.8, 0, -6.6]} rotationY={0} />
       <FilingCabinet position={[7.8, 0, -6.6]} rotationY={0} />
       <PrinterStation position={[-9.45, 0, 0.6]} rotationY={Math.PI / 2} />
-      <Bookshelf position={[9.5, 0, -4.4]} rotationY={-Math.PI / 2} />
-      <WallTV position={[9.86, 2.2, -0.9]} rotationY={-Math.PI / 2} />
+      <Lockers />
+      <Pantry />
       <CoffeeStation position={[5.2, 0, 6.45]} rotationY={Math.PI} />
       <WaterDispenser position={[-9.35, 0, 6.15]} rotationY={0.45} />
-      <Plant position={[-9.35, 0, -5.6]} />
+      <Plant position={[-5.3, 0, -6.35]} />
       <Plant position={[9.3, 0, -6.2]} scale={1.15} />
-      <Plant position={[9.4, 0, 6.55]} scale={0.9} />
+      <Plant position={[-9.4, 0, 1.85]} scale={0.9} />
       <Plant position={[-4.45, 0, 6.2]} scale={0.85} />
       <Plant position={[3.4, 0, -6.3]} scale={0.8} />
       <Plant position={[9.35, 0, 2.5]} scale={0.95} />

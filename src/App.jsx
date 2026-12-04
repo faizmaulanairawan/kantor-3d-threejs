@@ -60,16 +60,26 @@ function CameraRig({ preset }) {
 const RINTANGAN = [
   ...WORKSTATIONS.map((w) => ({ x: w.position[0], z: w.position[2] + 0.1, r: 1.15 })),
   { x: -7.3, z: 4.6, r: 1.6 }, // meja rapat
-  { x: 7.6, z: 4.9, r: 1.5 }, // area santai
-  { x: 5.2, z: 6.45, r: 0.8 }, // stasiun kopi
-  { x: -3.4, z: 6.3, r: 0.9 }, // akuarium
-  { x: 2.8, z: 6.5, r: 1.25 }, // meja resepsi
+  { x: -7.3, z: -4.55, r: 1.45 }, // meja direktur
+  { x: 0.2, z: 6.5, r: 1.25 }, // meja resepsi
+  { x: -2.0, z: 5.9, r: 0.95 }, // korsi tunggu
+  { x: 6.6, z: 6.5, r: 1.05 }, // konter pantry kenca
+  { x: 8.6, z: 6.5, r: 1.05 }, // konter pantry katuhu
+  { x: 7.6, z: 4.3, r: 1.0 }, // meja luhur pantry
+  { x: -2.2, z: -2.25, r: 0.75 }, // pepelakan pamisah
+  { x: 1.4, z: -2.25, r: 0.75 },
+  { x: 5.0, z: -2.25, r: 0.75 },
 ]
 const DINDING_KACA = [
+  // rohangan rapat
   [-9.85, 2.35, -4.9, 2.35],
   [-9.85, 6.85, -4.9, 6.85],
   [-4.9, 2.35, -4.9, 4.25],
   [-4.9, 5.35, -4.9, 6.85],
+  // rohangan direktur (panto di z -3.6..-2.6)
+  [-9.85, -1.5, -4.9, -1.5],
+  [-4.9, -6.85, -4.9, -3.6],
+  [-4.9, -2.6, -4.9, -1.5],
 ]
 function kenaDinding(x, z) {
   for (const [x1, z1, x2, z2] of DINDING_KACA) {
@@ -96,7 +106,7 @@ function tabrakan(x, z) {
 function WalkControls({ joyRef, orang, onNear }) {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
-  const s = useRef({ pos: new THREE.Vector3(0, 1.6, 6.4), yaw: 0, pitch: 0, keys: {}, near: null })
+  const s = useRef({ pos: new THREE.Vector3(-0.6, 1.6, 4.6), yaw: 0, pitch: 0, keys: {}, near: null })
 
   useEffect(() => {
     const st = s.current
