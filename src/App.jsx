@@ -28,9 +28,9 @@ function StudioEnv() {
 }
 
 const PRESETS = {
-  umum: { label: 'Tampak Umum', pos: [14.5, 11, 14.5], target: [0, 0.3, -0.5] },
-  meja: { label: 'Meja Kerja', pos: [3.4, 2.8, 3.8], target: [-1.2, 0.8, -2.4] },
-  rapat: { label: 'Ruang Rapat', pos: [-2.6, 3.1, 9.5], target: [-6.8, 0.7, 4.2] },
+  umum: { label: 'Tampak Umum', pos: [17, 13, 17], target: [0, 0.3, 0] },
+  meja: { label: 'Meja Kerja', pos: [4.2, 3.0, 4.6], target: [-0.6, 0.8, -2.9] },
+  rapat: { label: 'Ruang Rapat', pos: [-3.4, 3.2, 10.8], target: [-8.4, 0.7, 5.4] },
 }
 
 function CameraRig({ preset }) {
@@ -59,32 +59,32 @@ function CameraRig({ preset }) {
 /* ===== Mode Masuk (Walk in): leumpang di jero kantor, WASD + seret mouse ===== */
 const RINTANGAN = [
   ...WORKSTATIONS.map((w) => ({ x: w.position[0], z: w.position[2] + 0.1, r: 1.15 })),
-  { x: -7.3, z: 4.6, r: 1.6 }, // meja rapat
-  { x: -7.3, z: -4.55, r: 1.45 }, // meja direktur
-  { x: 0.2, z: 6.5, r: 1.25 }, // meja resepsi
-  { x: -2.6, z: 5.9, r: 1.05 }, // korsi tunggu
-  { x: 7.3, z: -2.35, r: 0.85 }, // papan pengumuman
-  { x: 9.0, z: -0.2, r: 0.85 }, // bangku loker
-  { x: 8.8, z: 1.7, r: 0.8 }, // treadmill
-  { x: 8.85, z: 3.4, r: 0.6 }, // sepeda statis
-  { x: 6.55, z: 1.1, r: 0.7 }, // rak dumbel
-  { x: 6.6, z: 6.5, r: 1.05 }, // konter pantry kenca
-  { x: 8.6, z: 6.5, r: 1.05 }, // konter pantry katuhu
-  { x: 7.6, z: 4.3, r: 1.0 }, // meja luhur pantry
-  { x: -2.2, z: -2.25, r: 0.75 }, // pepelakan pamisah
-  { x: 1.4, z: -2.25, r: 0.75 },
-  { x: 5.0, z: -2.25, r: 0.75 },
+  { x: -8.6, z: 5.6, r: 1.6 }, // meja rapat
+  { x: -8.6, z: -5.3, r: 1.45 }, // meja direktur
+  { x: 0.2, z: 7.5, r: 1.25 }, // meja resepsi
+  { x: -4.3, z: 6.7, r: 1.05 }, // korsi tunggu
+  { x: 8.6, z: -3.3, r: 0.85 }, // papan pengumuman
+  { x: 10.7, z: 1.5, r: 0.85 }, // bangku loker
+  { x: 10.75, z: 2.3, r: 0.8 }, // treadmill
+  { x: 10.85, z: 4.3, r: 0.6 }, // sepeda statis
+  { x: 7.7, z: 1.95, r: 0.7 }, // rak dumbel
+  { x: 7.7, z: 7.55, r: 1.05 }, // konter pantry kenca
+  { x: 9.9, z: 7.55, r: 1.05 }, // konter pantry katuhu
+  { x: 8.6, z: 5.9, r: 1.0 }, // meja luhur pantry
+  { x: -3.6, z: -2.75, r: 0.75 }, // pepelakan pamisah
+  { x: 0.6, z: -2.75, r: 0.75 },
+  { x: 4.8, z: -2.75, r: 0.75 },
 ]
 const DINDING_KACA = [
   // rohangan rapat
-  [-9.85, 2.35, -4.9, 2.35],
-  [-9.85, 6.85, -4.9, 6.85],
-  [-4.9, 2.35, -4.9, 4.25],
-  [-4.9, 5.35, -4.9, 6.85],
-  // rohangan direktur (panto di z -3.6..-2.6)
-  [-9.85, -1.5, -4.9, -1.5],
-  [-4.9, -6.85, -4.9, -3.6],
-  [-4.9, -2.6, -4.9, -1.5],
+  [-11.35, 3.35, -5.9, 3.35],
+  [-11.35, 7.85, -5.9, 7.85],
+  [-5.9, 3.35, -5.9, 5.6],
+  [-5.9, 6.7, -5.9, 7.85],
+  // rohangan direktur (panto di z -4.6..-3.5)
+  [-11.35, -2.2, -5.9, -2.2],
+  [-5.9, -7.85, -5.9, -4.6],
+  [-5.9, -3.5, -5.9, -2.2],
 ]
 function kenaDinding(x, z) {
   for (const [x1, z1, x2, z2] of DINDING_KACA) {
@@ -100,7 +100,7 @@ function kenaDinding(x, z) {
   return false
 }
 function tabrakan(x, z) {
-  if (x < -9.35 || x > 9.35 || z < -6.35 || z > 6.5) return true
+  if (x < -10.85 || x > 10.85 || z < -7.35 || z > 7.5) return true
   if (kenaDinding(x, z)) return true
   for (const o of RINTANGAN) {
     if ((x - o.x) ** 2 + (z - o.z) ** 2 < o.r ** 2) return true
@@ -111,7 +111,7 @@ function tabrakan(x, z) {
 function WalkControls({ joyRef, orang, onNear }) {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
-  const s = useRef({ pos: new THREE.Vector3(-0.6, 1.6, 4.6), yaw: 0, pitch: 0, keys: {}, near: null })
+  const s = useRef({ pos: new THREE.Vector3(-0.6, 1.6, 5.2), yaw: 0, pitch: 0, keys: {}, near: null })
 
   useEffect(() => {
     const st = s.current

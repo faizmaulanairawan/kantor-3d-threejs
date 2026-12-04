@@ -158,9 +158,9 @@ const WALKER_OFFSETS = { andi: 0, rina: 6, joko: 12 }
 
 /** Tujuan leuleumpangan agen nu keur sayaga (euweuh tugas) */
 const TUJUAN = [
-  { x: 5.6, z: 5.15, face: 0, mode: 'cup', frasa: 'Ngopi dulu biar seger' },
-  { x: 6.95, z: 3.35, face: -0.6, mode: 'stretch', frasa: 'Stretching dulu!' },
-  { x: -8.75, z: 0.6, face: -Math.PI / 2, mode: 'none', frasa: 'Nunggu print dulu' },
+  { x: 6.4, z: 6.15, face: 0, mode: 'cup', frasa: 'Ngopi dulu biar seger' },
+  { x: 8.3, z: 4.15, face: -0.6, mode: 'stretch', frasa: 'Stretching dulu!' },
+  { x: -10.2, z: 0.55, face: -Math.PI / 2, mode: 'none', frasa: 'Nunggu print dulu' },
 ]
 
 
@@ -207,10 +207,10 @@ export function DeskAgent({ data, playing, working = false, done = false, index 
       const trip = Math.floor(tt / P)
       dest = TUJUAN[(index + trip) % TUJUAN.length]
       // baris tukang kudu liwat sela pepelakan (x -0.4 atawa 3.2), lain nembus kotana
-      const gapX = chairX < 1.4 ? -0.4 : 3.2
+      const gapX = chairX < 0.6 ? -1.5 : 2.7
       const pts = chairZ < -2
-        ? [[chairX, chairZ], [gapX, -2.25], [gapX, 2.0], [dest.x, dest.z]]
-        : [[chairX, chairZ], [chairX, 2.0], [dest.x, dest.z]]
+        ? [[chairX, chairZ], [gapX, -2.75], [gapX, 2.6], [dest.x, dest.z]]
+        : [[chairX, chairZ], [chairX, 2.6], [dest.x, dest.z]]
       const segs = []
       let total = 0
       for (let s = 0; s < pts.length - 1; s++) {
