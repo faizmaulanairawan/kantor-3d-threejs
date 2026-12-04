@@ -256,7 +256,7 @@ function NightOutside() {
   )
 }
 
-export default function OfficeScene({ playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
+export default function OfficeScene({ lite = false, playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
   const wood = useMemo(() => woodTexture(false), [])
   return (
     <>
@@ -271,7 +271,7 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
         intensity={1.7}
         color="#ffe3c0"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-13}
         shadow-camera-right={13}
         shadow-camera-top={13}
@@ -401,7 +401,7 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       <Plant position={[9.35, 0, 2.5]} scale={0.95} />
       <Plant position={[-9.3, 0, -1.9]} scale={0.9} />
 
-      <ContactShadows position={[0, 0.02, 0]} scale={24} far={3.2} blur={2.6} opacity={0.28} resolution={512} />
+      {!lite && <ContactShadows position={[0, 0.02, 0]} scale={24} far={3.2} blur={2.6} opacity={0.28} resolution={512} />}
     </>
   )
 }

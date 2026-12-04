@@ -291,6 +291,7 @@ export default function App() {
   const [openTaskId, setOpenTaskId] = useState(null)
   const [celebrate, setCelebrate] = useState({}) // agentId -> waktu selesai
   const [now, setNow] = useState(new Date())
+  const [lite, setLite] = useState(() => typeof window !== 'undefined' && ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 860))
   const timers = useRef({})
   const joyRef = useRef({ active: false, x: 0, y: 0 })
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 })
@@ -529,15 +530,16 @@ export default function App() {
       <style>{`@media (max-width: 860px){ .panel-kanan{ display:none !important; } } @media (max-width: 560px){ .panel-kenca{ width: calc(100vw - 24px) !important; } .tab-label{ display:none; } }`}</style>
       <Canvas
         shadows
-        dpr={[1, 1.75]}
+        dpr={lite ? [1, 1.25] : [1, 1.75]}
         gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.15 }}
         camera={{ position: PRESETS.umum.pos, fov: 35, near: 0.1, far: 120 }}
         onPointerMissed={() => { if (!walk) setSelected(null) }}
       >
         <StudioEnv />
-        <SoftShadows size={22} samples={12} focus={0.55} />
+        {!lite && <SoftShadows size={22} samples={12} focus={0.55} />}
         <Suspense fallback={null}>
           <OfficeScene
+            lite={lite}
             playing={playing}
             hoveredId={hoveredId}
             selectedId={selected?.id}
@@ -561,12 +563,14 @@ export default function App() {
           </>
         )}
         {walk && <WalkControls joyRef={joyRef} orang={orang} onNear={setNearAgent} />}
-        <EffectComposer multisampling={4} enableNormalPass>
-          <SSAO radius={0.16} luminanceInfluence={0.55} distanceThreshold={0.6} distanceFalloff={0.4} rangeThreshold={0.4} rangeFalloff={0.25} />
-          <Bloom intensity={0.38} luminanceThreshold={0.52} luminanceSmoothing={0.25} mipmapBlur />
-          <BrightnessContrast brightness={0.0} contrast={0.07} />
-          <Vignette eskil={false} offset={0.2} darkness={0.58} />
-        </EffectComposer>
+        {!lite && (
+          <EffectComposer multisampling={4} enableNormalPass>
+            <SSAO radius={0.16} luminanceInfluence={0.55} distanceThreshold={0.6} distanceFalloff={0.4} rangeThreshold={0.4} rangeFalloff={0.25} />
+            <Bloom intensity={0.38} luminanceThreshold={0.52} luminanceSmoothing={0.25} mipmapBlur />
+            <BrightnessContrast brightness={0.0} contrast={0.07} />
+            <Vignette eskil={false} offset={0.2} darkness={0.58} />
+          </EffectComposer>
+        )}
       </Canvas>
 
       {/* Bar luhur: brand + tab + jam + kamera */}
@@ -607,6 +611,9 @@ export default function App() {
           )}
           <button onClick={() => setPlaying((p) => !p)} style={{ ...tabBtn(false), padding: '7px 11px' }} title={playing ? 'Jeda animasi' : 'Putar animasi'}>
             {playing ? '⏸' : '▶'}
+          </button>
+          <button onClick={() => setLite((l) => !l)} style={{ ...tabBtn(lite), padding: '7px 11px' }} title={lite ? 'Mode ringan AKTIF (hemat, untuk HP) — klik untuk mode penuh' : 'Mode penuh — klik untuk mode ringan (lebih lancar di HP)'}>
+            {lite ? '🐢' : '⚡'}
           </button>
           <div style={{ fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{jam}</div>
           <div style={{ display: 'flex' }}>
