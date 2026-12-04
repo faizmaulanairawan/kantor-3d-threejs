@@ -62,7 +62,9 @@ const RINTANGAN = [
   { x: -7.3, z: 4.6, r: 1.6 }, // meja rapat
   { x: -7.3, z: -4.55, r: 1.45 }, // meja direktur
   { x: 0.2, z: 6.5, r: 1.25 }, // meja resepsi
-  { x: -2.0, z: 5.9, r: 0.95 }, // korsi tunggu
+  { x: -2.6, z: 5.9, r: 1.05 }, // korsi tunggu
+  { x: 7.4, z: 1.95, r: 0.85 }, // papan pengumuman
+  { x: 9.0, z: 1.75, r: 0.85 }, // bangku loker
   { x: 6.6, z: 6.5, r: 1.05 }, // konter pantry kenca
   { x: 8.6, z: 6.5, r: 1.05 }, // konter pantry katuhu
   { x: 7.6, z: 4.3, r: 1.0 }, // meja luhur pantry

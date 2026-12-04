@@ -51,11 +51,11 @@ function RGBFan({ position, offset = 0 }) {
 }
 
 /** Kursi gaming ala racing: sandaran tinggi, bantal leher & pinggang, aksen warna */
-export function GamingChair({ position = [0, 0, 0], accent = '#e63946' }) {
+export function GamingChair({ position = [0, 0, 0], rotationY = 0, accent = '#e63946' }) {
   const spokes = useMemo(() => [0, 1, 2, 3, 4].map((i) => (i / 5) * Math.PI * 2), [])
   const kulit = '#17191d'
   return (
-    <group position={position}>
+    <group position={position} rotation={[0, rotationY, 0]}>
       {spokes.map((a, i) => (
         <group key={i} rotation={[0, a, 0]}>
           <mesh position={[0.26, 0.07, 0]} castShadow>
@@ -345,7 +345,7 @@ export function Workstation({
           {[0, 1, 2].map((i) => (
             <mesh key={i} position={[0, 0.025 + i * 0.045, 0]} rotation={[0, i * 0.18, 0]} castShadow>
               <boxGeometry args={[0.3 - i * 0.04, 0.042, 0.22 - i * 0.02]} />
-              <meshStandardMaterial color={['#7c4a2d', '#2b6cb0', '#4c7a45'][i]} roughness={0.8} />
+              <meshStandardMaterial color={['#7c4a2d', '#3d6390', '#5d7a52'][i]} roughness={0.8} />
             </mesh>
           ))}
         </group>

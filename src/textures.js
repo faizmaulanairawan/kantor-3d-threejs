@@ -250,3 +250,35 @@ export function plateTexture(text) {
     ctx.fillText(text, w / 2, h / 2 + 2)
   })
 }
+
+/** Papan pengumuman: gabus + kertas nu ditempel jeung pin */
+export function corkTexture() {
+  return canvasTexture(512, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#a97c50'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = 'rgba(90, 60, 30, 0.25)'
+    for (let i = 0; i < 260; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3)
+    const kertas = [
+      [36, 34, 120, 150, '#f5f2ea', 'PENGUMUMAN'],
+      [176, 52, 104, 128, '#f2e3ac', 'JADWAL'],
+      [300, 30, 130, 160, '#f5f2ea', 'SOP'],
+      [70, 204, 140, 92, '#d8e2ec', 'DENAH'],
+      [238, 210, 110, 84, '#f5f2ea', 'INFO'],
+      [372, 214, 104, 82, '#f2e3ac', 'PENTING'],
+    ]
+    for (const [x, y, pw, ph, c, t] of kertas) {
+      ctx.fillStyle = c
+      ctx.fillRect(x, y, pw, ph)
+      ctx.fillStyle = '#4a4238'
+      ctx.font = '700 17px system-ui, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(t, x + pw / 2, y + 28)
+      ctx.fillStyle = 'rgba(74, 66, 56, 0.5)'
+      for (let r = 0; r < 4; r++) ctx.fillRect(x + 12, y + 46 + r * 16, pw - 24, 5)
+      ctx.fillStyle = '#b0512f'
+      ctx.beginPath()
+      ctx.arc(x + pw / 2, y + 8, 6, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  })
+}
