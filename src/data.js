@@ -121,6 +121,12 @@ export const STANDERS = [
     shirt: '#7f5539', pants: '#22303a', skin: '#c68863', hairColor: '#17120e',
     armMode: 'cup', position: [6.4, 0, 5.55], rotationY: 0,
   },
+  {
+    id: 'gym', kind: 'agen', name: 'Sari Lestari', role: 'Staf HR',
+    status: 'Sedang stretching di pojok gym — jeda sehat dari layar',
+    shirt: '#7a5c8f', pants: '#33333a', skin: '#c98d64', hairColor: '#241a14',
+    armMode: 'stretch', position: [6.95, 0, 2.15], rotationY: 0.6,
+  },
 ]
 
 export const ALL_PEOPLE = [

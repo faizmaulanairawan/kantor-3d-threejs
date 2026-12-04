@@ -3,7 +3,7 @@ import { ContactShadows, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { woodTexture, whiteboardTexture, posterTexture, logoTexture, plateTexture, corkTexture } from '../textures.js'
 import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, LuxuryArmchair, GlassCoffeeTable, GoldFloorLamp, GamingChair } from './Furniture.jsx'
-import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
+import { DeskAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
 const WALL = '#e7ddc8'
@@ -488,6 +488,109 @@ function Planter({ position }) {
 }
 
 
+
+/** Pojok gym: karpet karét, treadmill, sepeda statis, rak dumbel, matras yoga */
+function GymZone() {
+  return (
+    <group>
+      <mesh position={[7.85, 0.006, 2.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[3.4, 3.0]} />
+        <meshStandardMaterial color="#43454a" roughness={1} />
+      </mesh>
+      {/* treadmill */}
+      <group position={[8.8, 0, 1.7]}>
+        <mesh position={[0, 0.1, 0]} castShadow>
+          <boxGeometry args={[0.66, 0.16, 1.7]} />
+          <meshStandardMaterial color="#2e3138" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.19, 0.1]} receiveShadow>
+          <boxGeometry args={[0.5, 0.02, 1.35]} />
+          <meshStandardMaterial color="#17191d" roughness={0.9} />
+        </mesh>
+        {[-0.3, 0.3].map((x) => (
+          <mesh key={x} position={[x, 0.6, -0.78]} castShadow>
+            <boxGeometry args={[0.05, 0.95, 0.05]} />
+            <meshStandardMaterial color="#3c4148" metalness={0.5} roughness={0.4} />
+          </mesh>
+        ))}
+        <group position={[0, 1.12, -0.8]} rotation={[-0.3, 0, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.66, 0.34, 0.06]} />
+            <meshStandardMaterial color="#22262b" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.02, -0.035]}>
+            <planeGeometry args={[0.4, 0.2]} />
+            <meshBasicMaterial color="#7fb2d9" toneMapped={false} />
+          </mesh>
+        </group>
+      </group>
+      {/* sepeda statis */}
+      <group position={[8.85, 0, 3.4]} rotation={[0, -0.5, 0]}>
+        <mesh position={[0, 0.3, 0.35]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.3, 0.3, 0.06, 20]} />
+          <meshStandardMaterial color="#2e3138" roughness={0.5} metalness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.45, -0.1]} castShadow>
+          <boxGeometry args={[0.08, 0.5, 0.08]} />
+          <meshStandardMaterial color="#3c4148" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.78, -0.32]} castShadow>
+          <boxGeometry args={[0.3, 0.06, 0.22]} />
+          <meshStandardMaterial color="#17191d" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 0.62, 0.28]} rotation={[0.5, 0, 0]} castShadow>
+          <boxGeometry args={[0.06, 0.55, 0.06]} />
+          <meshStandardMaterial color="#3c4148" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.95, 0.38]} castShadow>
+          <boxGeometry args={[0.44, 0.05, 0.05]} />
+          <meshStandardMaterial color="#17191d" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 0.03, 0]} castShadow>
+          <boxGeometry args={[0.5, 0.05, 0.9]} />
+          <meshStandardMaterial color="#22262b" roughness={0.6} />
+        </mesh>
+      </group>
+      {/* rak dumbel */}
+      <group position={[6.55, 0, 1.1]}>
+        <mesh position={[0, 0.25, 0]} castShadow>
+          <boxGeometry args={[0.4, 0.5, 1.15]} />
+          <meshStandardMaterial color="#2e3138" roughness={0.6} />
+        </mesh>
+        {[[-0.38, '#7c4034'], [0, '#3d6390'], [0.38, '#57534c']].map(([z, c]) => (
+          <group key={z} position={[0, 0.58, z]}>
+            {[-0.14, 0.14].map((x) => (
+              <mesh key={x} position={[x, 0, 0]} castShadow>
+                <boxGeometry args={[0.13, 0.13, 0.13]} />
+                <meshStandardMaterial color={c} roughness={0.5} metalness={0.3} />
+              </mesh>
+            ))}
+            <mesh rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.02, 0.02, 0.3, 8]} />
+              <meshStandardMaterial color="#17191d" metalness={0.6} roughness={0.35} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      {/* matras yoga + bola gym + matras gulung */}
+      <mesh position={[6.95, 0.012, 2.8]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[0.75, 2.3]} />
+        <meshStandardMaterial color="#7a5c8f" roughness={1} />
+      </mesh>
+      <mesh position={[7.65, 0.33, 3.6]} castShadow>
+        <sphereGeometry args={[0.33, 18, 14]} />
+        <meshStandardMaterial color="#b0512f" roughness={0.55} />
+      </mesh>
+      {[0, 0.22].map((dx, i) => (
+        <mesh key={i} position={[6.32 + dx, 0.55, 3.68]} castShadow>
+          <cylinderGeometry args={[0.09, 0.09, 1.1, 12]} />
+          <meshStandardMaterial color={i ? '#3d6390' : '#5d7a52'} roughness={0.9} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 /** Kredenza arsip di rohangan direktur: map nangtung + tanaman */
 function Credenza() {
   return (
@@ -515,7 +618,7 @@ function Credenza() {
 /** Papan pengumuman nangtung (bisa dipindah) deukeut loker */
 function StandingBoard({ cork }) {
   return (
-    <group position={[7.4, 0, 1.95]} rotation={[0, -0.45, 0]}>
+    <group position={[7.3, 0, -2.35]} rotation={[0, -0.45, 0]}>
       <mesh position={[0, 1.32, 0]} castShadow>
         <boxGeometry args={[1.5, 1.18, 0.05]} />
         <meshStandardMaterial color="#54382a" roughness={0.7} />
@@ -543,7 +646,7 @@ function StandingBoard({ cork }) {
 /** Bangku panjang hareupeun loker */
 function LockerBench() {
   return (
-    <group position={[9.0, 0, 1.75]}>
+    <group position={[9.0, 0, -0.2]}>
       <mesh position={[0, 0.44, 0]} castShadow>
         <boxGeometry args={[0.42, 0.05, 1.7]} />
         <meshStandardMaterial color="#6e5a44" roughness={0.7} />
@@ -691,18 +794,23 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
           selected={selectedId === w.id}
           onHover={onHover}
           onSelect={onSelect}
-        >
-          {w.hasAgent && (
-            <SeatedAgent
-              data={w}
-              playing={playing}
-              working={agentStates[w.id] === 'working'}
-              done={agentStates[w.id] === 'done'}
-              onHover={onHover}
-              onSelect={onSelect}
-            />
-          )}
-        </Workstation>
+        />
+      ))}
+
+      {/* agen meja: diuk mun aya tugas, leuleumpangan mun sayaga */}
+      {WORKSTATIONS.map((w, i) => (
+        w.hasAgent && (
+          <DeskAgent
+            key={`agen-${w.id}`}
+            data={w}
+            index={i}
+            playing={playing}
+            working={agentStates[w.id] === 'working'}
+            done={agentStates[w.id] === 'done'}
+            onHover={onHover}
+            onSelect={onSelect}
+          />
+        )
       ))}
 
       {/* agen berjalan */}
@@ -759,6 +867,7 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
       <Lockers />
       <Pantry />
       <Credenza />
+      <GymZone />
       <StandingBoard cork={cork} />
       <LockerBench />
       <Bin position={[5.55, 0, 5.8]} />

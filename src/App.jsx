@@ -63,8 +63,11 @@ const RINTANGAN = [
   { x: -7.3, z: -4.55, r: 1.45 }, // meja direktur
   { x: 0.2, z: 6.5, r: 1.25 }, // meja resepsi
   { x: -2.6, z: 5.9, r: 1.05 }, // korsi tunggu
-  { x: 7.4, z: 1.95, r: 0.85 }, // papan pengumuman
-  { x: 9.0, z: 1.75, r: 0.85 }, // bangku loker
+  { x: 7.3, z: -2.35, r: 0.85 }, // papan pengumuman
+  { x: 9.0, z: -0.2, r: 0.85 }, // bangku loker
+  { x: 8.8, z: 1.7, r: 0.8 }, // treadmill
+  { x: 8.85, z: 3.4, r: 0.6 }, // sepeda statis
+  { x: 6.55, z: 1.1, r: 0.7 }, // rak dumbel
   { x: 6.6, z: 6.5, r: 1.05 }, // konter pantry kenca
   { x: 8.6, z: 6.5, r: 1.05 }, // konter pantry katuhu
   { x: 7.6, z: 4.3, r: 1.0 }, // meja luhur pantry
