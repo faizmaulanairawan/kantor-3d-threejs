@@ -63,6 +63,7 @@ const RINTANGAN = [
   { x: 7.6, z: 4.9, r: 1.5 }, // area santai
   { x: 5.2, z: 6.45, r: 0.8 }, // stasiun kopi
   { x: -3.4, z: 6.3, r: 0.9 }, // akuarium
+  { x: 2.8, z: 6.5, r: 1.25 }, // meja resepsi
 ]
 const DINDING_KACA = [
   [-9.85, 2.35, -4.9, 2.35],

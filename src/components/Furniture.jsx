@@ -64,7 +64,7 @@ export function GamingChair({ position = [0, 0, 0], accent = '#e63946' }) {
           </mesh>
           <mesh position={[0.5, 0.045, 0]} castShadow>
             <sphereGeometry args={[0.05, 10, 10]} />
-            <meshStandardMaterial color={accent} roughness={0.4} />
+            <meshStandardMaterial color="#3a3f47" roughness={0.4} />
           </mesh>
         </group>
       ))}
@@ -79,31 +79,31 @@ export function GamingChair({ position = [0, 0, 0], accent = '#e63946' }) {
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * 0.29, 0.56, -0.02]} rotation={[0, 0, s * -0.18]} castShadow>
           <boxGeometry args={[0.09, 0.12, 0.5]} />
-          <meshStandardMaterial color={accent} roughness={0.7} />
+          <meshStandardMaterial color="#3a3f47" roughness={0.7} />
         </mesh>
       ))}
       {/* sandaran racing tinggi */}
       <group position={[0, 0.55, 0.3]} rotation={[-0.09, 0, 0]}>
-        <RoundedBox args={[0.54, 0.98, 0.1]} radius={0.045} smoothness={4} position={[0, 0.48, 0]} castShadow>
+        <RoundedBox args={[0.54, 0.8, 0.1]} radius={0.045} smoothness={4} position={[0, 0.4, 0]} castShadow>
           <meshStandardMaterial color={kulit} roughness={0.7} />
         </RoundedBox>
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.28, 0.52, -0.01]} rotation={[0, s * 0.15, 0]} castShadow>
-            <boxGeometry args={[0.09, 0.8, 0.13]} />
-            <meshStandardMaterial color={accent} roughness={0.7} />
+          <mesh key={s} position={[s * 0.28, 0.44, -0.01]} rotation={[0, s * 0.15, 0]} castShadow>
+            <boxGeometry args={[0.09, 0.64, 0.13]} />
+            <meshStandardMaterial color="#3a3f47" roughness={0.7} />
           </mesh>
         ))}
         {/* garis aksen di punggung */}
         {[-0.13, 0.13].map((x) => (
           <mesh key={x} position={[x, 0.52, -0.055]}>
             <boxGeometry args={[0.05, 0.8, 0.012]} />
-            <meshStandardMaterial color={accent} roughness={0.5} />
+            <meshStandardMaterial color="#3a3f47" roughness={0.5} />
           </mesh>
         ))}
         {/* bantal leher + bantal pinggang */}
         <mesh position={[0, 0.88, -0.07]} castShadow>
           <boxGeometry args={[0.26, 0.13, 0.09]} />
-          <meshStandardMaterial color={accent} roughness={0.8} />
+          <meshStandardMaterial color="#3a3f47" roughness={0.8} />
         </mesh>
         <mesh position={[0, 0.22, -0.07]} castShadow>
           <boxGeometry args={[0.3, 0.16, 0.08]} />
@@ -282,7 +282,6 @@ export function Workstation({
           <boxGeometry args={[1.05, 0.012, 0.42]} />
           <meshStandardMaterial color="#101216" roughness={0.6} />
         </mesh>
-        <RGBStrip position={[0.08, 0.782, 0.315]} size={[1.05, 0.014, 0.014]} offset={0.25} />
         {/* keyboard RGB */}
         <mesh position={[-0.12, 0.79, 0.08]} castShadow>
           <boxGeometry args={[0.62, 0.03, 0.22]} />
@@ -292,7 +291,7 @@ export function Workstation({
           [-0.03, 0.04, 0.11].map((z, ri) => (
             <mesh key={`${x}-${z}`} position={[x, 0.81, z]}>
               <boxGeometry args={[0.09, 0.014, 0.05]} />
-              <meshBasicMaterial color={['#ff5f57', '#febc2e', '#28c840', '#53b6ff', '#b07fe8'][(ci + ri) % 5]} toneMapped={false} />
+              <meshStandardMaterial color="#262a31" roughness={0.6} />
             </mesh>
           )),
         )}
@@ -304,7 +303,7 @@ export function Workstation({
           </mesh>
           <mesh position={[0, 0.019, 0]}>
             <boxGeometry args={[0.014, 0.004, 0.1]} />
-            <meshBasicMaterial color="#53b6ff" toneMapped={false} />
+            <meshStandardMaterial color="#262a31" roughness={0.5} />
           </mesh>
         </group>
         {/* tower PC gaming: kaca + 3 kipas RGB */}
@@ -313,12 +312,9 @@ export function Workstation({
             <meshStandardMaterial color="#14161a" roughness={0.25} metalness={0.4} />
           </RoundedBox>
           <mesh position={[0, 0.36, 0.283]}>
-            <planeGeometry args={[0.2, 0.66]} />
-            <meshStandardMaterial color="#9fd4ff" transparent opacity={0.14} roughness={0.05} />
+            <planeGeometry args={[0.17, 0.6]} />
+            <meshStandardMaterial color="#1d2126" roughness={0.6} />
           </mesh>
-          {[0.56, 0.37, 0.18].map((y, i) => (
-            <RGBFan key={y} position={[0, y, 0.288]} offset={i * 0.33} />
-          ))}
         </group>
         {/* kertas + cangkir */}
         <mesh position={[-0.55, 0.785, 0.15]} rotation={[-Math.PI / 2, 0, 0.3]}>
@@ -357,7 +353,34 @@ export function Workstation({
           <cylinderGeometry args={[0.045, 0.04, 0.11, 12]} />
           <meshStandardMaterial color="#c8552e" roughness={0.5} />
         </mesh>
-        {/* kursi gaming racing */}
+        {/* telepon meja + baki dokumén */}
+        <group position={[0.58, 0.78, 0.3]} rotation={[0, -0.35, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.17, 0.03, 0.23]} />
+            <meshStandardMaterial color="#1d2126" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.035, -0.02]} rotation={[-0.5, 0, 0]} castShadow>
+            <boxGeometry args={[0.15, 0.05, 0.16]} />
+            <meshStandardMaterial color="#262b31" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.064, -0.048]} rotation={[-0.5, 0, 0]}>
+            <planeGeometry args={[0.09, 0.07]} />
+            <meshBasicMaterial color="#9fd4ff" toneMapped={false} />
+          </mesh>
+        </group>
+        <group position={[-0.42, 0.78, -0.36]}>
+          {[0, 1].map((i) => (
+            <mesh key={i} position={[0, 0.02 + i * 0.055, 0]} castShadow>
+              <boxGeometry args={[0.27, 0.015, 0.21]} />
+              <meshStandardMaterial color="#3c4148" roughness={0.5} metalness={0.3} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.105, 0]} rotation={[0, 0.15, 0]}>
+            <boxGeometry args={[0.2, 0.008, 0.27]} />
+            <meshStandardMaterial color={MAT.paper} />
+          </mesh>
+        </group>
+        {/* kursi kantor ergonomis */}
         <GamingChair position={[0, 0, 0.78]} accent={data.chairColor} />
       </group>
       {children}
@@ -836,15 +859,16 @@ export function HangingLamp({ position }) {
     <group position={position}>
       <mesh position={[0, 0.55, 0]}>
         <cylinderGeometry args={[0.015, 0.015, 1.1, 6]} />
-        <meshStandardMaterial color="#222" />
+        <meshStandardMaterial color="#8a8f96" />
       </mesh>
+      {/* panel LED kantor langsing */}
       <mesh position={[0, 0, 0]} castShadow>
-        <coneGeometry args={[0.3, 0.28, 20, 1, true]} />
-        <meshStandardMaterial color="#2f353c" roughness={0.4} metalness={0.3} side={THREE.DoubleSide} />
+        <boxGeometry args={[1.0, 0.05, 0.34]} />
+        <meshStandardMaterial color="#dfe3e8" roughness={0.4} metalness={0.2} />
       </mesh>
-      <mesh position={[0, -0.1, 0]}>
-        <sphereGeometry args={[0.07, 12, 12]} />
-        <meshBasicMaterial color="#ffd9a0" toneMapped={false} />
+      <mesh position={[0, -0.028, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.92, 0.27]} />
+        <meshBasicMaterial color="#fff1cf" toneMapped={false} />
       </mesh>
     </group>
   )

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { ContactShadows, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import { woodTexture, whiteboardTexture, posterTexture } from '../textures.js'
+import { woodTexture, whiteboardTexture, posterTexture, logoTexture, plateTexture } from '../textures.js'
 import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, Bookshelf, WaterDispenser, CoffeeStation, WallTV, BeanBag, Chandelier, Aquarium, TrophyShelf, LuxuryArmchair, GlassCoffeeTable, GoldFloorLamp } from './Furniture.jsx'
 import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
@@ -256,8 +256,38 @@ function NightOutside() {
   )
 }
 
+/** Meja resepsi di hareup rohangan + pelat RESEPSI */
+function Reception({ plate }) {
+  return (
+    <group position={[2.8, 0, 6.5]}>
+      <RoundedBox args={[2.3, 1.02, 0.62]} radius={0.03} smoothness={4} position={[0, 0.51, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#ece5d5" roughness={0.8} />
+      </RoundedBox>
+      <RoundedBox args={[2.45, 0.05, 0.75]} radius={0.02} smoothness={4} position={[0, 1.05, 0]} castShadow>
+        <meshStandardMaterial color="#c9a26d" roughness={0.5} />
+      </RoundedBox>
+      <mesh position={[0, 0.6, 0.325]}>
+        <planeGeometry args={[0.95, 0.24]} />
+        <meshBasicMaterial map={plate} toneMapped={false} />
+      </mesh>
+      <Plant position={[-0.88, 1.08, 0]} scale={0.42} />
+      <mesh position={[0.75, 1.1, 0.05]} rotation={[0, 0.3, 0]} castShadow>
+        <boxGeometry args={[0.3, 0.04, 0.22]} />
+        <meshStandardMaterial color="#f5f2ea" roughness={0.9} />
+      </mesh>
+      <mesh position={[0.78, 1.135, 0.03]} rotation={[0, -0.2, 0]} castShadow>
+        <boxGeometry args={[0.26, 0.035, 0.19]} />
+        <meshStandardMaterial color="#b8452e" roughness={0.8} />
+      </mesh>
+    </group>
+  )
+}
+
 export default function OfficeScene({ lite = false, playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
   const wood = useMemo(() => woodTexture(false), [])
+  const logo = useMemo(() => logoTexture(), [])
+  const plateRapat = useMemo(() => plateTexture('RUANG RAPAT'), [])
+  const plateResepsi = useMemo(() => plateTexture('RESEPSI'), [])
   return (
     <>
       <color attach="background" args={['#18293f']} />
@@ -298,9 +328,24 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
         <planeGeometry args={[20, 14]} />
         <meshStandardMaterial map={wood} roughness={0.75} />
       </mesh>
+      {/* karpet ubin kantor di zona meja gawé */}
+      <mesh position={[0, 0.004, -2.85]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[19.2, 7.4]} />
+        <meshStandardMaterial color="#66727f" roughness={1} />
+      </mesh>
 
       <NightOutside />
       <BackWallWithWindows />
+      {/* logo pausahaan di band luhur témbok tukang */}
+      <mesh position={[0, 3.65, -6.86]}>
+        <planeGeometry args={[5.8, 1.0]} />
+        <meshBasicMaterial map={logo} transparent toneMapped={false} />
+      </mesh>
+      {/* pelat RUANG RAPAT di luhur panto kaca */}
+      <mesh position={[-4.86, 2.42, 4.8]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[1.15, 0.29]} />
+        <meshBasicMaterial map={plateRapat} toneMapped={false} />
+      </mesh>
       <LeftWallDecor />
 
       {/* balok langit-langit + lampu gantung */}
@@ -370,7 +415,6 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
       <GlassRoom />
       <MeetingCorner />
       <WallTV position={[-9.84, 2.1, 4.6]} rotationY={Math.PI / 2} />
-      <Chandelier position={[0, 3.45, 1.2]} />
       {/* area santai disusun rapih: sofa nyanghareup ka dua kursi kulit, meja kaca di tengah */}
       <Sofa position={[9.05, 0, 4.9]} rotationY={-Math.PI / 2} />
       {/* karpet di area santai */}
@@ -384,10 +428,11 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
       <GoldFloorLamp position={[9.45, 0, 3.35]} />
       <Aquarium position={[-3.4, 0, 6.3]} rotationY={0.06} />
       <TrophyShelf position={[9.5, 0, 0.9]} rotationY={-Math.PI / 2} />
-      <BeanBag position={[6.9, 0, 6.5]} color="#c96f4a" />
-      <BeanBag position={[3.2, 0, 6.15]} color="#55555e" />
+      <Reception plate={plateResepsi} />
       <FilingCabinet position={[-8.6, 0, -6.6]} rotationY={0} />
       <FilingCabinet position={[-7.6, 0, -6.6]} rotationY={0} />
+      <FilingCabinet position={[6.8, 0, -6.6]} rotationY={0} />
+      <FilingCabinet position={[7.8, 0, -6.6]} rotationY={0} />
       <PrinterStation position={[-9.45, 0, 0.6]} rotationY={Math.PI / 2} />
       <Bookshelf position={[9.5, 0, -4.4]} rotationY={-Math.PI / 2} />
       <WallTV position={[9.86, 2.2, -0.9]} rotationY={-Math.PI / 2} />

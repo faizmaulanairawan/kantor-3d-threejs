@@ -210,3 +210,43 @@ export function posterTexture() {
     ctx.fillText('Kantor 3D — 2026', 58, 280)
   })
 }
+
+/** Logo pausahaan di témbok tukang: ikon oranye + KANTOR 3D */
+export function logoTexture() {
+  return canvasTexture(1024, 176, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.fillStyle = '#e8762c'
+    ctx.beginPath()
+    if (ctx.roundRect) ctx.roundRect(6, 22, 132, 132, 26)
+    else ctx.rect(6, 22, 132, 132)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '800 62px system-ui, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('K3', 72, 92)
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#26344d'
+    ctx.font = '800 82px system-ui, sans-serif'
+    ctx.fillText('KANTOR 3D', 166, 72)
+    ctx.fillStyle = '#7a6a55'
+    ctx.font = '600 33px system-ui, sans-serif'
+    ctx.fillText('S T U D I O   W E B   &   A N D R O I D', 170, 138)
+  })
+}
+
+/** Pelat ngaran rohangan (RUANG RAPAT, RESEPSI) */
+export function plateTexture(text) {
+  return canvasTexture(512, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#26344d'
+    ctx.beginPath()
+    if (ctx.roundRect) ctx.roundRect(0, 0, w, h, 24)
+    else ctx.rect(0, 0, w, h)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '700 50px system-ui, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(text, w / 2, h / 2 + 2)
+  })
+}
