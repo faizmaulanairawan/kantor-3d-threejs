@@ -5,7 +5,7 @@ import { EffectComposer, Bloom, Vignette, BrightnessContrast, SSAO } from '@reac
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import * as THREE from 'three'
 import OfficeScene from './components/OfficeScene.jsx'
-import { WORKSTATIONS } from './data.js'
+import { WORKSTATIONS, STANDERS } from './data.js'
 
 /**
  * Pencahayaan lingkungan studio (IBL) dari RoomEnvironment:
@@ -57,46 +57,176 @@ function CameraRig({ preset }) {
   return null
 }
 
-/* ===== Desain UI baru: tema terang krem + terracotta + kopi ===== */
-const panelStyle = {
-  background: 'rgba(255, 249, 240, 0.94)',
-  color: '#3a2a1c',
-  border: '1px solid rgba(176, 124, 74, 0.4)',
-  borderRadius: 18,
-  padding: '14px 16px',
-  backdropFilter: 'blur(10px)',
-  fontFamily: 'system-ui, sans-serif',
-  boxShadow: '0 10px 30px rgba(74, 46, 20, 0.28)',
+/* ===== Mode Masuk (Walk in): leumpang di jero kantor, WASD + seret mouse ===== */
+const RINTANGAN = [
+  ...WORKSTATIONS.map((w) => ({ x: w.position[0], z: w.position[2] + 0.1, r: 1.15 })),
+  { x: -7.3, z: 4.6, r: 1.6 }, // meja rapat
+  { x: 7.6, z: 4.9, r: 1.5 }, // area santai
+  { x: 5.2, z: 6.45, r: 0.8 }, // stasiun kopi
+  { x: -3.4, z: 6.3, r: 0.9 }, // akuarium
+]
+const DINDING_KACA = [
+  [-9.85, 2.35, -4.9, 2.35],
+  [-9.85, 6.85, -4.9, 6.85],
+  [-4.9, 2.35, -4.9, 4.25],
+  [-4.9, 5.35, -4.9, 6.85],
+]
+function kenaDinding(x, z) {
+  for (const [x1, z1, x2, z2] of DINDING_KACA) {
+    const dx = x2 - x1
+    const dz = z2 - z1
+    const L2 = dx * dx + dz * dz
+    let t = L2 ? ((x - x1) * dx + (z - z1) * dz) / L2 : 0
+    t = Math.max(0, Math.min(1, t))
+    const px = x1 + t * dx
+    const pz = z1 + t * dz
+    if ((x - px) ** 2 + (z - pz) ** 2 < 0.35 ** 2) return true
+  }
+  return false
+}
+function tabrakan(x, z) {
+  if (x < -9.35 || x > 9.35 || z < -6.35 || z > 6.5) return true
+  if (kenaDinding(x, z)) return true
+  for (const o of RINTANGAN) {
+    if ((x - o.x) ** 2 + (z - o.z) ** 2 < o.r ** 2) return true
+  }
+  return false
 }
 
-/* Tombol di navbar atas */
-const navBtnStyle = (active) => ({
-  background: active ? '#fff7ec' : 'rgba(255, 255, 255, 0.16)',
-  color: active ? '#4a2c14' : '#ffffff',
-  border: '1px solid rgba(255, 255, 255, 0.4)',
+function WalkControls({ joyRef, orang, onNear }) {
+  const camera = useThree((s) => s.camera)
+  const gl = useThree((s) => s.gl)
+  const s = useRef({ pos: new THREE.Vector3(0, 1.6, 6.4), yaw: 0, pitch: 0, keys: {}, near: null })
+
+  useEffect(() => {
+    const st = s.current
+    const down = (e) => { st.keys[e.code] = true }
+    const up = (e) => { st.keys[e.code] = false }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    const el = gl.domElement
+    let dragging = false
+    let lx = 0
+    let ly = 0
+    const pd = (e) => { dragging = true; lx = e.clientX; ly = e.clientY }
+    const pm = (e) => {
+      if (!dragging) return
+      st.yaw -= (e.clientX - lx) * 0.0042
+      st.pitch = THREE.MathUtils.clamp(st.pitch - (e.clientY - ly) * 0.0042, -0.85, 0.85)
+      lx = e.clientX
+      ly = e.clientY
+    }
+    const pu = () => { dragging = false }
+    el.addEventListener('pointerdown', pd)
+    window.addEventListener('pointermove', pm)
+    window.addEventListener('pointerup', pu)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      el.removeEventListener('pointerdown', pd)
+      window.removeEventListener('pointermove', pm)
+      window.removeEventListener('pointerup', pu)
+    }
+  }, [gl])
+
+  useFrame((_, delta) => {
+    const st = s.current
+    const k = st.keys
+    let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0)
+    let r = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0)
+    if (joyRef.current.active) {
+      f += joyRef.current.y
+      r += joyRef.current.x
+    }
+    const len = Math.hypot(f, r)
+    if (len > 0.01) {
+      f /= Math.max(1, len)
+      r /= Math.max(1, len)
+      const speed = (k.ShiftLeft || k.ShiftRight ? 4.4 : 2.2) * Math.min(delta, 0.05)
+      const sin = Math.sin(st.yaw)
+      const cos = Math.cos(st.yaw)
+      const mx = (-sin * f + cos * r) * speed
+      const mz = (-cos * f - sin * r) * speed
+      const nx = st.pos.x + mx
+      const nz = st.pos.z + mz
+      if (!tabrakan(nx, st.pos.z)) st.pos.x = nx
+      if (!tabrakan(st.pos.x, nz)) st.pos.z = nz
+    }
+    camera.position.copy(st.pos)
+    camera.rotation.order = 'YXZ'
+    camera.rotation.set(st.pitch, st.yaw, 0)
+    let best = null
+    let bd = 1.9
+    for (const o of orang) {
+      const d = Math.hypot(st.pos.x - o.x, st.pos.z - o.z)
+      if (d < bd) { bd = d; best = o.data }
+    }
+    const bid = best?.id || null
+    if (bid !== st.near) {
+      st.near = bid
+      onNear(best)
+    }
+  })
+  return null
+}
+
+/* ===== Gaya UI poek ala Lamplark: panel charcoal tembus pandang, aksen biru ===== */
+const panel = {
+  background: 'rgba(14, 18, 26, 0.9)',
+  color: '#e9eef5',
+  border: '1px solid rgba(255, 255, 255, 0.1)',
+  borderRadius: 16,
+  backdropFilter: 'blur(10px)',
+  fontFamily: 'system-ui, sans-serif',
+  boxShadow: '0 14px 34px rgba(0, 0, 0, 0.5)',
+}
+const tabBtn = (active) => ({
+  background: active ? '#2f6fd0' : 'rgba(255, 255, 255, 0.07)',
+  color: '#fff',
+  border: '1px solid rgba(255, 255, 255, 0.12)',
   borderRadius: 999,
-  padding: '8px 14px',
+  padding: '7px 15px',
   cursor: 'pointer',
   fontSize: 13,
   fontWeight: 700,
   fontFamily: 'system-ui, sans-serif',
   whiteSpace: 'nowrap',
-  transition: 'background 0.15s, color 0.15s',
 })
-
-/* Tombol pilihan kamera (segmented) di navbar */
-const segBtnStyle = (active) => ({
-  background: active ? '#fff7ec' : 'transparent',
-  color: active ? '#4a2c14' : '#ffffff',
-  border: 'none',
-  borderRadius: 999,
-  padding: '6px 12px',
-  cursor: 'pointer',
-  fontSize: 12.5,
-  fontWeight: 700,
-  fontFamily: 'system-ui, sans-serif',
-  whiteSpace: 'nowrap',
+const chipStyle = (bg, fg) => ({
+  background: bg, color: fg, borderRadius: 999, padding: '3px 9px',
+  fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', display: 'inline-block',
 })
+const inputStyle = {
+  width: '100%', boxSizing: 'border-box', borderRadius: 12,
+  border: '1.5px solid rgba(255, 255, 255, 0.18)', background: 'rgba(255, 255, 255, 0.06)',
+  color: '#eef3f9', padding: '9px 11px', fontSize: 13, fontFamily: 'system-ui, sans-serif', resize: 'vertical',
+}
+const btnPrimary = (disabled) => ({
+  width: '100%', padding: '11px 13px', borderRadius: 12, border: 'none',
+  background: '#2f6fd0', color: '#fff', fontSize: 14, fontWeight: 700,
+  fontFamily: 'system-ui, sans-serif', boxShadow: '0 4px 14px rgba(30, 80, 160, 0.45)',
+  opacity: disabled ? 0.45 : 1, cursor: disabled ? 'not-allowed' : 'pointer',
+})
+const Avatar = ({ person, size = 36 }) => (
+  <div style={{
+    width: size, height: size, borderRadius: '50%', background: person.shirt || '#666',
+    color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontWeight: 800, fontSize: size * 0.44, flexShrink: 0,
+    border: '2px solid rgba(255,255,255,0.25)',
+  }}>
+    {person.name.charAt(0)}
+  </div>
+)
+const statusChip = (st) =>
+  st === 'rengse' ? chipStyle('rgba(76,154,82,0.25)', '#8fd694')
+  : st === 'jalan' ? chipStyle('rgba(224,165,31,0.25)', '#f2c94c')
+  : chipStyle('rgba(217,83,79,0.25)', '#ff9d97')
+const statusLabel = (st) => (st === 'rengse' ? '✔ Selesai' : st === 'jalan' ? '⏳ Dikerjakan…' : '✖ Gagal')
+const jamDari = (iso) => {
+  try {
+    return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  } catch { return '' }
+}
 
 /* ===== Proyek Tim: satu proyek besar dikerjakan bersama sesuai keahlian ===== */
 const TAHAP_PROYEK = [
@@ -152,13 +282,23 @@ export default function App() {
   const [activePreset, setActivePreset] = useState('umum')
   const [tasks, setTasks] = useState(loadTasks)
   const [draft, setDraft] = useState('')
-  const [showResults, setShowResults] = useState(false)
+  const [view, setView] = useState('kantor') // kantor | papan | tim
+  const [walk, setWalk] = useState(false)
+  const [nearAgent, setNearAgent] = useState(null)
   const [showProyek, setShowProyek] = useState(false)
   const [proyekDraft, setProyekDraft] = useState('')
   const [proyek, setProyek] = useState(null) // { instruksi, berjalan, tahap: [{agentKey, peran, status}] }
   const [openTaskId, setOpenTaskId] = useState(null)
   const [celebrate, setCelebrate] = useState({}) // agentId -> waktu selesai
+  const [now, setNow] = useState(new Date())
   const timers = useRef({})
+  const joyRef = useRef({ active: false, x: 0, y: 0 })
+  const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 })
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
 
   useEffect(() => {
     try {
@@ -174,6 +314,11 @@ export default function App() {
     }
     return s
   }, [tasks, celebrate])
+
+  const orang = useMemo(() => [
+    ...WORKSTATIONS.map((w) => ({ data: w, x: w.position[0], z: w.position[2] + 0.78 })),
+    ...STANDERS.map((st) => ({ data: st, x: st.position[0], z: st.position[2] })),
+  ], [])
 
   const handleHover = (id) => {
     setHoveredId(id)
@@ -212,7 +357,6 @@ export default function App() {
     }
     setTasks((ts) => [task, ...ts])
     setDraft('')
-    setShowResults(true)
     try {
       const res = await fetch('/api/task', {
         method: 'POST',
@@ -314,15 +458,81 @@ export default function App() {
 
   const selectedBusy = selected?.agentKey && agentStates[selected.id] === 'working'
   const runningCount = tasks.filter((t) => t.status === 'jalan').length
+  const runningTask = tasks.find((t) => t.status === 'jalan')
+  const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
+  const proyekPersen = proyek ? Math.round((proyek.tahap.filter((t) => t.status === 'rengse').length / proyek.tahap.length) * 100) : 0
+
+  const bukaKantor = () => { setView('kantor'); setWalk(false) }
+  const bukaMasuk = () => { setView('kantor'); setWalk(true); setSelected(null) }
+  const bicara = (person) => { setSelected(person); setWalk(false) }
+
+  /* Tombol E untuk bicara saat mode Masuk */
+  useEffect(() => {
+    if (!walk) return
+    const h = (e) => { if (e.code === 'KeyE' && nearAgent) bicara(nearAgent) }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [walk, nearAgent])
+
+  /* Joystick sentuh untuk mode Masuk di HP */
+  const joyHandlers = {
+    onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); joyMove(e) },
+    onPointerMove: (e) => { if (joyRef.current.active) joyMove(e) },
+    onPointerUp: () => { joyRef.current = { active: false, x: 0, y: 0 }; setJoyKnob({ x: 0, y: 0 }) },
+    onPointerCancel: () => { joyRef.current = { active: false, x: 0, y: 0 }; setJoyKnob({ x: 0, y: 0 }) },
+  }
+  const joyMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    let dx = e.clientX - (rect.left + rect.width / 2)
+    let dy = e.clientY - (rect.top + rect.height / 2)
+    const len = Math.hypot(dx, dy)
+    const max = rect.width / 2 - 6
+    if (len > max) { dx = (dx / len) * max; dy = (dy / len) * max }
+    joyRef.current = { active: true, x: dx / max, y: -dy / max }
+    setJoyKnob({ x: dx, y: dy })
+  }
+
+  const taskCard = (t, compact = false) => (
+    <div key={t.id} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderLeft: `4px solid ${t.status === 'rengse' ? '#4c9a52' : t.status === 'jalan' ? '#e0a51f' : '#d9534f'}`, borderRadius: 12, padding: '9px 11px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+        <div style={{ fontSize: 12.5, fontWeight: 700 }}>{t.agentName} <span style={{ color: '#9fb2c8', fontWeight: 600 }}>· {t.role}</span></div>
+        <span style={statusChip(t.status)}>{statusLabel(t.status)}</span>
+      </div>
+      <div style={{ fontSize: 12, color: '#a9bccd', marginTop: 3 }}>“{t.instruction}”</div>
+      <div style={{ fontSize: 10.5, color: '#7186a0', marginTop: 2 }}>{jamDari(t.createdAt)}</div>
+      {t.result && (
+        <>
+          <button onClick={() => setOpenTaskId(openTaskId === t.id ? null : t.id)} style={{ background: 'transparent', border: 'none', color: '#7db4f0', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0, marginTop: 5 }}>
+            {openTaskId === t.id ? '▲ Sembunyikan hasil' : '▼ Lihat hasil'}
+          </button>
+          {openTaskId === t.id && (
+            <>
+              <div style={{ fontSize: 12.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, padding: '9px 10px', marginTop: 6, maxHeight: compact ? 200 : 300, overflowY: 'auto', color: '#dbe5f0' }}>
+                {t.result}
+              </div>
+              <div style={{ display: 'flex', gap: 12, marginTop: 7 }}>
+                <button onClick={() => copyResult(t.result)} style={{ background: 'transparent', border: 'none', color: '#9fc1e8', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>📄 Salin</button>
+                <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#ff9d97', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>🗑 Hapus</button>
+              </div>
+            </>
+          )}
+        </>
+      )}
+      {!t.result && t.status !== 'jalan' && (
+        <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#ff9d97', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0, marginTop: 5 }}>🗑 Hapus</button>
+      )}
+    </div>
+  )
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div style={{ position: 'relative', width: '100%', height: '100%', background: '#0b0e13' }}>
+      <style>{`@media (max-width: 860px){ .panel-kanan{ display:none !important; } } @media (max-width: 560px){ .panel-kenca{ width: calc(100vw - 24px) !important; } .tab-label{ display:none; } }`}</style>
       <Canvas
         shadows
         dpr={[1, 1.75]}
         gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.15 }}
         camera={{ position: PRESETS.umum.pos, fov: 35, near: 0.1, far: 120 }}
-        onPointerMissed={() => setSelected(null)}
+        onPointerMissed={() => { if (!walk) setSelected(null) }}
       >
         <StudioEnv />
         <SoftShadows size={22} samples={12} focus={0.55} />
@@ -336,17 +546,21 @@ export default function App() {
             onSelect={setSelected}
           />
         </Suspense>
-        <OrbitControls
-          makeDefault
-          enableDamping
-          dampingFactor={0.08}
-          minDistance={3.5}
-          maxDistance={30}
-          maxPolarAngle={Math.PI / 2.15}
-          target={PRESETS.umum.target}
-        />
-        <CameraRig preset={preset} />
-        {/* Sentuhan akhir ala render: AO layar, cahaya mekar halus, kontras film, vignette */}
+        {!walk && (
+          <>
+            <OrbitControls
+              makeDefault
+              enableDamping
+              dampingFactor={0.08}
+              minDistance={3.5}
+              maxDistance={30}
+              maxPolarAngle={Math.PI / 2.15}
+              target={PRESETS.umum.target}
+            />
+            <CameraRig preset={preset} />
+          </>
+        )}
+        {walk && <WalkControls joyRef={joyRef} orang={orang} onNear={setNearAgent} />}
         <EffectComposer multisampling={4} enableNormalPass>
           <SSAO radius={0.16} luminanceInfluence={0.55} distanceThreshold={0.6} distanceFalloff={0.4} rangeThreshold={0.4} rangeFalloff={0.25} />
           <Bloom intensity={0.38} luminanceThreshold={0.52} luminanceSmoothing={0.25} mipmapBlur />
@@ -355,260 +569,352 @@ export default function App() {
         </EffectComposer>
       </Canvas>
 
-      {/* Navbar atas: logo + menu utama + pilihan kamera */}
-      <div
-        style={{
-          position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20,
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          flexWrap: 'wrap', gap: '8px 14px', padding: '10px 16px',
-          background: 'linear-gradient(135deg, #4a3220, #241708)',
-          color: '#fff', fontFamily: 'system-ui, sans-serif',
-          boxShadow: '0 6px 22px rgba(74, 46, 20, 0.35)',
-          borderBottom: '1px solid rgba(0,0,0,0.12)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-          <div style={{ fontSize: 24, background: 'rgba(255,255,255,0.18)', borderRadius: 12, width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏢</div>
+      {/* Bar luhur: brand + tab + jam + kamera */}
+      <div style={{
+        position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        flexWrap: 'wrap', gap: '8px 12px', padding: '9px 14px',
+        background: 'rgba(11, 14, 20, 0.92)', color: '#fff', fontFamily: 'system-ui, sans-serif',
+        borderBottom: '1px solid rgba(255,255,255,0.09)', backdropFilter: 'blur(10px)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ fontSize: 21, background: '#e8762c', borderRadius: 11, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏢</div>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>Kantor 3D</div>
-            <div style={{ fontSize: 11.5, opacity: 0.92 }}>Agen AI Sungguhan · Website &amp; Android</div>
+            <div style={{ fontSize: 16.5, fontWeight: 800, lineHeight: 1.15 }}>Kantor 3D</div>
+            <div style={{ fontSize: 11, color: '#9fb2c8' }}>Studio Agen AI · Web &amp; Android</div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button style={navBtnStyle(!playing)} onClick={() => setPlaying((p) => !p)}>
-            {playing ? '⏸ Jeda' : '▶ Putar'}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button style={tabBtn(view === 'kantor' && !walk)} onClick={bukaKantor}>🏠 <span className="tab-label">Kantor</span></button>
+          <button style={tabBtn(walk)} onClick={bukaMasuk}>🚶 <span className="tab-label">Masuk</span></button>
+          <button style={tabBtn(view === 'papan')} onClick={() => { setView('papan'); setWalk(false) }}>📋 <span className="tab-label">Papan</span></button>
+          <button style={tabBtn(view === 'tim')} onClick={() => { setView('tim'); setWalk(false) }}>👥 <span className="tab-label">Tim</span></button>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {view === 'kantor' && !walk && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'rgba(255,255,255,0.07)', borderRadius: 999, padding: 3 }}>
+              {Object.entries(PRESETS).map(([key]) => (
+                <button key={key} onClick={() => goPreset(key)} style={{
+                  background: activePreset === key ? '#eef3f9' : 'transparent',
+                  color: activePreset === key ? '#14202e' : '#dbe5f0',
+                  border: 'none', borderRadius: 999, padding: '5px 11px', cursor: 'pointer',
+                  fontSize: 12, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
+                }}>
+                  {key === 'umum' ? 'Umum' : key === 'meja' ? 'Meja' : 'Rapat'}
+                </button>
+              ))}
+            </div>
+          )}
+          <button onClick={() => setPlaying((p) => !p)} style={{ ...tabBtn(false), padding: '7px 11px' }} title={playing ? 'Jeda animasi' : 'Putar animasi'}>
+            {playing ? '⏸' : '▶'}
           </button>
-          <button style={navBtnStyle(showProyek)} onClick={() => { setShowProyek((s) => !s); setShowResults(false) }}>
-            🤝 Proyek Tim{proyek?.berjalan ? ' · berjalan…' : ''}
-          </button>
-          <button style={navBtnStyle(showResults)} onClick={() => { setShowResults((s) => !s); setShowProyek(false) }}>
-            📋 Hasil Pekerjaan ({tasks.length}){runningCount ? ` · ${runningCount} berjalan` : ''}
-          </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'rgba(0,0,0,0.18)', borderRadius: 999, padding: 3 }}>
-            <span style={{ fontSize: 12.5, padding: '0 4px 0 8px' }}>📷</span>
-            {Object.entries(PRESETS).map(([key, p]) => (
-              <button key={key} style={segBtnStyle(activePreset === key)} onClick={() => goPreset(key)}>
-                {key === 'umum' ? 'Umum' : key === 'meja' ? 'Meja' : 'Rapat'}
-              </button>
+          <div style={{ fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{jam}</div>
+          <div style={{ display: 'flex' }}>
+            {WORKSTATIONS.map((w, i) => (
+              <div key={w.id} style={{ marginLeft: i ? -7 : 0, border: '2px solid #0b0e13', borderRadius: '50%' }}>
+                <Avatar person={w} size={24} />
+              </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Panel Hasil Pekerjaan */}
-      {showResults && (
-        <div style={{ ...panelStyle, position: 'absolute', top: 78, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>📋 Hasil Pekerjaan</div>
-            <button onClick={() => setShowResults(false)} style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup hasil">✕</button>
-          </div>
-          {tasks.length === 0 ? (
-            <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 8, lineHeight: 1.55 }}>
-              Belum ada tugas. Klik salah satu agen di meja kerja, tulis perintahnya, lalu tekan “Beri Tugas”.
+      {/* Panel kenca: proyek + tim / kartu agen */}
+      {view === 'kantor' && !walk && (
+        <div className="panel-kenca" style={{ ...panel, position: 'absolute', top: 66, left: 12, width: 302, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 140px)', overflowY: 'auto', padding: '13px 14px', zIndex: 20 }}>
+          {proyek && (
+            <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, color: '#9fb2c8', fontWeight: 700 }}>PROYEK AYEUNA</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>“{proyek.instruksi}”</div>
+              <div style={{ height: 8, borderRadius: 99, background: 'rgba(255,255,255,0.12)', marginTop: 8, overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: proyekPersen + '%', background: '#57a85e', borderRadius: 99, transition: 'width 0.4s' }} />
+              </div>
+              <div style={{ fontSize: 11.5, color: '#9fb2c8', marginTop: 5 }}>
+                {proyek.berjalan ? `⏳ Sedang berjalan — ${proyekPersen}%` : proyekPersen === 100 ? '✔ Proyek selesai — 100%' : `Berhenti di ${proyekPersen}%`}
+              </div>
             </div>
-          ) : (
-            tasks.map((t) => (
-              <div key={t.id} style={{ background: '#fff', border: '1px solid rgba(176,124,74,0.3)', borderLeft: `4px solid ${t.status === 'rengse' ? '#4c9a52' : t.status === 'jalan' ? '#e0a51f' : '#d9534f'}`, borderRadius: 12, marginTop: 10, padding: '10px 12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>
-                    {t.agentName} <span style={{ color: '#8a4b1f', fontWeight: 600 }}>· {t.role}</span>
-                  </div>
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: t.status === 'rengse' ? '#3d8142' : t.status === 'jalan' ? '#a87b0a' : '#c0392b', whiteSpace: 'nowrap' }}>
-                    {t.status === 'rengse' ? '✔ Selesai' : t.status === 'jalan' ? '⏳ Dikerjakan…' : '✖ Gagal'}
+          )}
+
+          {selected ? (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Avatar person={selected} size={42} />
+                  <div>
+                    <div style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.2 }}>{selected.name}</div>
+                    <div style={{ fontSize: 12.5, color: '#9fc1e8', fontWeight: 700 }}>{selected.role}</div>
                   </div>
                 </div>
-                <div style={{ fontSize: 12, color: '#8a6f52', marginTop: 3 }}>“{t.instruction}”</div>
-                {t.result && (
-                  <>
-                    <button
-                      onClick={() => setOpenTaskId(openTaskId === t.id ? null : t.id)}
-                      style={{ background: 'transparent', border: 'none', color: '#1f6fb4', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0, marginTop: 6 }}
-                    >
-                      {openTaskId === t.id ? '▲ Sembunyikan hasil' : '▼ Lihat hasil'}
-                    </button>
-                    {openTaskId === t.id && (
-                      <>
-                        <div style={{ fontSize: 12.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', background: '#fdf6ec', border: '1px solid rgba(176,124,74,0.25)', borderRadius: 10, padding: '9px 10px', marginTop: 6, maxHeight: 300, overflowY: 'auto', color: '#4a3421' }}>
-                          {t.result}
-                        </div>
-                        <div style={{ display: 'flex', gap: 12, marginTop: 7 }}>
-                          <button onClick={() => copyResult(t.result)} style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>📄 Salin</button>
-                          <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#c0392b', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 }}>🗑 Hapus</button>
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-                {t.status !== 'jalan' && !t.result && (
-                  <button onClick={() => deleteTask(t.id)} style={{ background: 'transparent', border: 'none', color: '#c0392b', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0, marginTop: 6 }}>🗑 Hapus</button>
-                )}
+                <button onClick={() => setSelected(null)} style={{ background: 'transparent', border: 'none', color: '#9fb2c8', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup panel">✕</button>
               </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {/* Panel Proyek Tim */}
-      {showProyek && (
-        <div style={{ ...panelStyle, position: 'absolute', top: 78, right: 14, width: 370, maxWidth: 'calc(100vw - 28px)', maxHeight: '62vh', overflowY: 'auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: '#7a3c10' }}>🤝 Proyek Tim</div>
-            <button onClick={() => setShowProyek(false)} style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup proyek tim">✕</button>
-          </div>
-          <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 6, lineHeight: 1.55 }}>
-            Tulis <b>satu proyek besar</b> — tim akan membaginya sendiri sesuai keahlian dan
-            mengerjakannya berurutan: <b>Bimo</b> riset → <b>Raka</b> merencanakan →{' '}
-            <b>Sinta</b> menulis konten → <b>Galih</b> front end → <b>Nadia</b> back end &amp;
-            data → <b>Dewi</b> menguji &amp; mengevaluasi. Hasil tiap tahap diteruskan ke
-            tahap berikutnya.
-          </div>
-          {proyek && (
-            <div style={{ marginTop: 10 }}>
-              <div style={{ fontSize: 12.5, color: '#8a6f52' }}>Proyek: “{proyek.instruksi}”</div>
-              {proyek.tahap.map((t, i) => {
-                const a = agenDariKey(t.agentKey)
-                return (
-                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', background: '#fff', border: '1px solid rgba(176,124,74,0.3)', borderRadius: 10, marginTop: 7, padding: '8px 11px', fontSize: 13 }}>
-                    <span>{t.status === 'rengse' ? '✅' : t.status === 'jalan' ? '⏳' : t.status === 'gagal' ? '❌' : '⚪'}</span>
-                    <span>
-                      <b>{a?.name}</b> · {t.peran}
-                      {t.status === 'jalan' && <span style={{ color: '#a87b0a', fontWeight: 600 }}> — sedang dikerjakan…</span>}
-                    </span>
+              <div style={{ fontSize: 13, color: '#c3d2e2', marginTop: 9, lineHeight: 1.5 }}>
+                {selectedBusy ? '⏳ Sedang mengerjakan tugas Anda…' : selected.status}
+              </div>
+              {selected.agentKey ? (
+                <>
+                  {selected.skills && (
+                    <div style={{ marginTop: 10 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, color: '#9fb2c8', letterSpacing: 0.4 }}>KEAHLIAN</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 5 }}>
+                        {selected.skills.map((sk) => <span key={sk} style={chipStyle('rgba(47,111,208,0.3)', '#bcd6f7')}>{sk}</span>)}
+                      </div>
+                    </div>
+                  )}
+                  {selected.tools && (
+                    <div style={{ marginTop: 9 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, color: '#9fb2c8', letterSpacing: 0.4 }}>ALAT</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 5 }}>
+                        {selected.tools.map((tl) => <span key={tl} style={chipStyle('rgba(255,255,255,0.1)', '#dbe5f0')}>🛠 {tl}</span>)}
+                      </div>
+                    </div>
+                  )}
+                  <div style={{ fontSize: 12.5, color: '#8fa5bd', marginTop: 10, lineHeight: 1.5 }}>💡 {selected.skill}</div>
+                  <textarea
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder={`Tulis tugas untuk ${selected.name.split(' ')[0]}…`}
+                    rows={3}
+                    maxLength={2000}
+                    style={{ ...inputStyle, marginTop: 10 }}
+                  />
+                  <button onClick={() => runTask(selected)} disabled={!!selectedBusy || draft.trim().length < 3} style={{ ...btnPrimary(!!selectedBusy || draft.trim().length < 3), marginTop: 9 }}>
+                    {selectedBusy ? '⏳ Sedang dikerjakan…' : '🚀 Beri Tugas'}
+                  </button>
+                  <div style={{ fontSize: 11.5, color: '#7186a0', marginTop: 8, lineHeight: 1.5 }}>
+                    Tugas dijalankan sungguhan oleh AI di server. Hasilnya muncul di Saluran Tim dan Papan.
                   </div>
-                )
-              })}
-              {!proyek.berjalan && (
-                <div style={{ fontSize: 12, color: '#6b5138', marginTop: 9, lineHeight: 1.55 }}>
-                  ✔ Proyek selesai. Hasil gabungan seluruh tahap tersimpan di 📋 Hasil
-                  Pekerjaan (entri “🤝 Tim Kantor”), dan hasil tiap tahap juga ada di sana.
+                </>
+              ) : (
+                <div style={{ fontSize: 11.5, color: '#7186a0', marginTop: 8, lineHeight: 1.5 }}>
+                  {selected.kind === 'agen'
+                    ? 'Staf pendukung kantor — tidak menerima tugas AI. Yang bisa diberi tugas adalah 6 agen di meja kerja.'
+                    : 'Stasiun kerja — meja kayu, monitor ultrawide melengkung, dan kursi kantor.'}
                 </div>
               )}
-            </div>
-          )}
-          {!proyek?.berjalan && (
+            </>
+          ) : (
             <>
-              <textarea
-                value={proyekDraft}
-                onChange={(e) => setProyekDraft(e.target.value)}
-                placeholder="Contoh: Buat website pemesanan online untuk kedai kopi…"
-                rows={3}
-                maxLength={1000}
-                style={{
-                  width: '100%', boxSizing: 'border-box', marginTop: 10, borderRadius: 12,
-                  border: '1.5px solid rgba(176,124,74,0.5)', background: '#fff',
-                  color: '#3a2a1c', padding: '9px 11px', fontSize: 13, fontFamily: 'system-ui, sans-serif', resize: 'vertical',
-                }}
-              />
-              <button
-                onClick={runProyek}
-                disabled={proyekDraft.trim().length < 5}
-                style={{
-                  width: '100%', marginTop: 9, padding: '11px 13px', borderRadius: 12, border: 'none',
-                  background: 'linear-gradient(135deg, #5a3d22, #33200f)', color: '#fff',
-                  fontSize: 14, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
-                  boxShadow: '0 4px 14px rgba(70, 45, 20, 0.35)',
-                  opacity: proyekDraft.trim().length < 5 ? 0.5 : 1,
-                  cursor: proyekDraft.trim().length < 5 ? 'not-allowed' : 'pointer',
-                }}
-              >
-                🚀 Jalankan Proyek Tim
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontSize: 14.5, fontWeight: 800 }}>👥 Tim</div>
+                <span style={chipStyle('rgba(255,255,255,0.1)', '#c3d2e2')}>{runningCount ? `${runningCount} bekerja` : 'semua siaga'}</span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
+                {WORKSTATIONS.map((w) => {
+                  const st = agentStates[w.id]
+                  const tugasAktif = tasks.find((t) => t.agentId === w.id && t.status === 'jalan')
+                  return (
+                    <button key={w.id} onClick={() => setSelected(w)} style={{
+                      display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left',
+                      background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
+                      borderRadius: 12, padding: '8px 10px', cursor: 'pointer', color: '#e9eef5',
+                      fontFamily: 'system-ui, sans-serif',
+                    }}>
+                      <Avatar person={w} size={34} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 700 }}>{w.name.split(' ')[0]} <span style={{ color: '#9fb2c8', fontWeight: 600, fontSize: 12 }}>· {w.role}</span></div>
+                        <div style={{ fontSize: 11.5, color: st === 'working' ? '#f2c94c' : st === 'done' ? '#8fd694' : '#8fa5bd', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {st === 'working' ? `⏳ ${ringkas(tugasAktif?.instruction || 'mengerjakan tugas', 34)}` : st === 'done' ? '✔ Baru selesai' : 'Siaga'}
+                        </div>
+                      </div>
+                      <span style={{ width: 9, height: 9, borderRadius: '50%', background: st === 'working' ? '#f2c94c' : st === 'done' ? '#57a85e' : '#5b7189', flexShrink: 0 }} />
+                    </button>
+                  )
+                })}
+              </div>
+              <button onClick={() => setShowProyek((sv) => !sv)} style={{ ...btnPrimary(false), marginTop: 12, background: '#e8762c', boxShadow: '0 4px 14px rgba(200, 100, 30, 0.4)' }}>
+                🤝 Proyek Tim
               </button>
-              <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
-                Enam tahap dijalankan berurutan oleh AI sungguhan — bisa memakan waktu
-                beberapa menit. Agen yang sedang bekerja akan mengetik di mejanya.
+              {showProyek && (
+                <div style={{ marginTop: 11 }}>
+                  <div style={{ fontSize: 12.5, color: '#a9bccd', lineHeight: 1.55 }}>
+                    Tulis <b style={{ color: '#e9eef5' }}>satu proyek besar</b> — tim membaginya berurutan: <b style={{ color: '#e9eef5' }}>Bimo</b> riset → <b style={{ color: '#e9eef5' }}>Raka</b> rencana → <b style={{ color: '#e9eef5' }}>Sinta</b> konten → <b style={{ color: '#e9eef5' }}>Galih</b> front end → <b style={{ color: '#e9eef5' }}>Nadia</b> back end → <b style={{ color: '#e9eef5' }}>Dewi</b> evaluasi.
+                  </div>
+                  {proyek && (
+                    <div style={{ marginTop: 9, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      {proyek.tahap.map((t, i) => {
+                        const a = agenDariKey(t.agentKey)
+                        return (
+                          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '7px 10px', fontSize: 12.5 }}>
+                            <span>{t.status === 'rengse' ? '✅' : t.status === 'jalan' ? '⏳' : t.status === 'gagal' ? '❌' : '⚪'}</span>
+                            <span><b>{a?.name.split(' ')[0]}</b> · {t.peran}{t.status === 'jalan' && <span style={{ color: '#f2c94c', fontWeight: 600 }}> — dikerjakan…</span>}</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {!proyek?.berjalan && (
+                    <>
+                      <textarea
+                        value={proyekDraft}
+                        onChange={(e) => setProyekDraft(e.target.value)}
+                        placeholder="Contoh: Buat website pemesanan online untuk kedai kopi…"
+                        rows={3}
+                        maxLength={1000}
+                        style={{ ...inputStyle, marginTop: 10 }}
+                      />
+                      <button onClick={runProyek} disabled={proyekDraft.trim().length < 5} style={{ ...btnPrimary(proyekDraft.trim().length < 5), marginTop: 9 }}>
+                        🚀 Jalankan Proyek Tim
+                      </button>
+                      <div style={{ fontSize: 11.5, color: '#7186a0', marginTop: 8, lineHeight: 1.5 }}>
+                        Enam tahap dijalankan berurutan oleh AI sungguhan — bisa memakan waktu beberapa menit. Agen yang bekerja akan mengetik di mejanya.
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              <div style={{ fontSize: 11.5, color: '#7186a0', marginTop: 12, lineHeight: 1.6 }}>
+                Klik agen di daftar atau langsung di mejanya untuk memberi tugas. Atau pakai mode 🚶 Masuk untuk berjalan menghampiri mereka.
               </div>
             </>
           )}
         </div>
       )}
 
-      {/* Panel info agen + formulir tugas */}
-      <div style={{ ...panelStyle, position: 'absolute', left: 14, bottom: 14, width: 330, maxWidth: 'calc(100vw - 28px)', maxHeight: '72vh', overflowY: 'auto' }}>
-        {selected ? (
-          <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', background: selected.shirt || '#8a4b1f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 16, border: '2px solid rgba(255,255,255,0.85)', boxShadow: '0 2px 8px rgba(74,46,20,0.3)' }}>
-                  {selected.name.charAt(0)}
-                </div>
-                <div>
-                  <div style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.2 }}>{selected.name}</div>
-                  <div style={{ fontSize: 12.5, color: '#8a4b1f', fontWeight: 700 }}>{selected.role}</div>
-                </div>
+      {/* Panel katuhu: Saluran Tim */}
+      {view === 'kantor' && !walk && (
+        <div className="panel-kanan" style={{ ...panel, position: 'absolute', top: 66, right: 12, width: 332, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 140px)', display: 'flex', flexDirection: 'column', padding: '13px 14px', zIndex: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 14.5, fontWeight: 800 }}>💬 Saluran Tim</div>
+            <span style={chipStyle('rgba(255,255,255,0.1)', '#c3d2e2')}>{tasks.length} pesan</span>
+          </div>
+          <div style={{ overflowY: 'auto', marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8, paddingRight: 2 }}>
+            {tasks.length === 0 ? (
+              <div style={{ fontSize: 12.5, color: '#8fa5bd', lineHeight: 1.6 }}>
+                Belum ada aktivitas. Beri tugas ke salah satu agen — percakapan dan hasilnya akan mengalir di saluran ini, seperti obrolan tim.
               </div>
-              <button
-                onClick={() => setSelected(null)}
-                style={{ background: 'transparent', border: 'none', color: '#8a4b1f', cursor: 'pointer', fontSize: 16 }}
-                aria-label="Tutup panel"
-              >
-                ✕
-              </button>
-            </div>
-            <div style={{ fontSize: 13, color: '#5a4630', marginTop: 9, lineHeight: 1.5 }}>
-              {selectedBusy ? '⏳ Sedang mengerjakan tugas Anda…' : selected.status}
-            </div>
-            {selected.agentKey ? (
-              <>
-                <div style={{ fontSize: 12.5, color: '#8a6f52', marginTop: 7, lineHeight: 1.5 }}>
-                  💡 Keahlian: {selected.skill}
-                </div>
-                <textarea
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder={`Tulis tugas untuk ${selected.name.split(' ')[0]}…`}
-                  rows={3}
-                  maxLength={2000}
-                  style={{
-                    width: '100%', boxSizing: 'border-box', marginTop: 10, borderRadius: 12,
-                    border: '1.5px solid rgba(176,124,74,0.5)', background: '#fff',
-                    color: '#3a2a1c', padding: '9px 11px', fontSize: 13, fontFamily: 'system-ui, sans-serif', resize: 'vertical',
-                  }}
-                />
-                <button
-                  onClick={() => runTask(selected)}
-                  disabled={!!selectedBusy || draft.trim().length < 3}
-                  style={{
-                    width: '100%', marginTop: 9, padding: '11px 13px', borderRadius: 12, border: 'none',
-                    background: 'linear-gradient(135deg, #5a3d22, #33200f)', color: '#fff',
-                    fontSize: 14, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
-                    boxShadow: '0 4px 14px rgba(70, 45, 20, 0.35)',
-                    opacity: selectedBusy || draft.trim().length < 3 ? 0.5 : 1,
-                    cursor: selectedBusy || draft.trim().length < 3 ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {selectedBusy ? '⏳ Sedang dikerjakan…' : '🚀 Beri Tugas'}
-                </button>
-                <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
-                  Tugas dijalankan sungguhan oleh AI di server Cloudflare. Hasilnya tersimpan di daftar Hasil Pekerjaan pada perangkat Anda.
-                </div>
-              </>
             ) : (
-              <div style={{ fontSize: 11.5, color: '#a08763', marginTop: 8, lineHeight: 1.5 }}>
-                {selected.kind === 'agen'
-                  ? 'Staf pendukung kantor — tidak menerima tugas AI. Yang bisa diberi tugas adalah 6 agen di meja kerja.'
-                  : 'Stasiun kerja — meja gaming, monitor ultrawide melengkung, dan kursi gaming.'}
-              </div>
+              tasks.slice(0, 30).map((t) => taskCard(t))
             )}
-          </>
-        ) : (
-          <>
-            <div style={{ fontSize: 14.5, fontWeight: 800, color: '#7a3c10' }}>ℹ️ Cara Menggunakan</div>
-            <div style={{ fontSize: 12.5, color: '#6b5138', marginTop: 6, lineHeight: 1.6 }}>
-              Klik salah satu <b>agen di meja kerja</b> (Sinta, Bimo, Raka, Dewi, Galih, atau Nadia),
-              tulis perintah tugasnya di panel ini, lalu tekan <b>Beri Tugas</b>. Agen akan mengetik
-              selama tugasnya dikerjakan, dan hasilnya muncul di 📋 Hasil Pekerjaan.
-            </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
 
-      {/* Legenda kontrol */}
-      <div style={{ ...panelStyle, position: 'absolute', right: 14, bottom: 14, fontSize: 12.5, lineHeight: 1.75, color: '#5a4630', padding: '10px 14px' }}>
-        <div>🖱️ <b>Seret</b> — memutar kamera</div>
-        <div>🔍 <b>Scroll / cubit</b> — zoom</div>
-        <div>✋ <b>Seret kanan</b> — menggeser (pan)</div>
-        <div>👆 <b>Klik agen</b> — pilih & beri tugas</div>
-      </div>
+      {/* Bar handap: status aktivitas / kontrol mode Masuk */}
+      {view === 'kantor' && (
+        <div style={{
+          position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 20,
+          display: 'flex', alignItems: 'center', gap: 10, maxWidth: 'calc(100vw - 24px)',
+          background: 'rgba(11, 14, 20, 0.92)', color: '#e9eef5', border: '1px solid rgba(255,255,255,0.1)',
+          borderRadius: 999, padding: '8px 16px', fontFamily: 'system-ui, sans-serif', fontSize: 12.5,
+          boxShadow: '0 10px 26px rgba(0,0,0,0.5)', backdropFilter: 'blur(10px)', whiteSpace: 'nowrap',
+        }}>
+          {walk ? (
+            <>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>🚶 <b>W A S D</b> jalan · <b>Shift</b> lari · seret untuk melihat · <b>E</b> bicara</span>
+              {nearAgent && (
+                <button onClick={() => bicara(nearAgent)} style={{ background: '#2f6fd0', color: '#fff', border: 'none', borderRadius: 999, padding: '6px 13px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'system-ui, sans-serif', flexShrink: 0 }}>
+                  💬 Bicara dengan {nearAgent.name.split(' ')[0]}
+                </button>
+              )}
+              <button onClick={bukaKantor} style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 999, padding: '6px 13px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'system-ui, sans-serif', flexShrink: 0 }}>
+                Keluar
+              </button>
+            </>
+          ) : proyek?.berjalan ? (
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>🤝 Proyek Tim berjalan — tahap {proyek.tahap.findIndex((t) => t.status === 'jalan') + 1 || proyek.tahap.filter((t) => t.status === 'rengse').length}/6 · {proyekPersen}%</span>
+          ) : runningTask ? (
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>⏳ <b>{runningTask.agentName.split(' ')[0]}</b> sedang mengerjakan: “{ringkas(runningTask.instruction, 44)}”</span>
+          ) : (
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>👆 Klik agen untuk memberi tugas — atau masuk mode 🚶 Masuk dan hampiri mereka</span>
+          )}
+        </div>
+      )}
+
+      {/* Joystick mode Masuk (HP) */}
+      {walk && (
+        <div {...joyHandlers} style={{
+          position: 'absolute', left: 18, bottom: 74, zIndex: 25, width: 116, height: 116, borderRadius: '50%',
+          background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.2)', touchAction: 'none',
+        }}>
+          <div style={{
+            position: 'absolute', left: '50%', top: '50%', width: 50, height: 50, borderRadius: '50%',
+            background: 'rgba(255,255,255,0.28)', border: '1px solid rgba(255,255,255,0.35)',
+            transform: `translate(calc(-50% + ${joyKnob.x}px), calc(-50% + ${joyKnob.y}px))`,
+          }} />
+        </div>
+      )}
+
+      {/* Papan tugas (kanban) */}
+      {view === 'papan' && (
+        <div style={{ position: 'absolute', top: 60, left: 0, right: 0, bottom: 0, zIndex: 15, background: 'rgba(8, 10, 15, 0.72)', backdropFilter: 'blur(3px)', overflowY: 'auto', padding: '16px 14px 22px', fontFamily: 'system-ui, sans-serif' }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', maxWidth: 1240, margin: '0 auto' }}>
+            {[
+              { judul: '📌 Antri', warna: '#9fb2c8', isi: proyek ? proyek.tahap.filter((t) => t.status === 'menunggu').map((t, i) => ({ tahap: t, i })) : [] },
+              { judul: '🔨 Dikerjakan', warna: '#f2c94c', isi: tasks.filter((t) => t.status === 'jalan') },
+              { judul: '✅ Selesai', warna: '#8fd694', isi: tasks.filter((t) => t.status === 'rengse') },
+              { judul: '⚠️ Gagal', warna: '#ff9d97', isi: tasks.filter((t) => t.status === 'gagal') },
+            ].map((kol) => (
+              <div key={kol.judul} style={{ flex: '1 1 250px', minWidth: 240, background: 'rgba(14,18,26,0.92)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '12px 12px', maxHeight: 'calc(100vh - 120px)', overflowY: 'auto' }}>
+                <div style={{ fontSize: 14, fontWeight: 800, color: kol.warna }}>{kol.judul} <span style={{ color: '#7186a0', fontSize: 12 }}>({kol.isi.length})</span></div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+                  {kol.isi.length === 0 && <div style={{ fontSize: 12.5, color: '#7186a0' }}>Kosong.</div>}
+                  {kol.judul === '📌 Antri'
+                    ? kol.isi.map(({ tahap, i }) => {
+                        const a = agenDariKey(tahap.agentKey)
+                        return (
+                          <div key={i} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 12, padding: '9px 11px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              {a && <Avatar person={a} size={26} />}
+                              <div style={{ fontSize: 12.5, fontWeight: 700, color: '#e9eef5' }}>{a?.name.split(' ')[0]} · {tahap.peran}</div>
+                            </div>
+                            <div style={{ fontSize: 12, color: '#a9bccd', marginTop: 4 }}>Menunggu giliran dalam Proyek Tim.</div>
+                          </div>
+                        )
+                      })
+                    : kol.isi.map((t) => taskCard(t, true))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 12, color: '#7186a0', marginTop: 14 }}>
+            Papan ini mengikuti tugas yang Anda berikan — sama seperti papan kerja tim di video.
+          </div>
+        </div>
+      )}
+
+      {/* Tim: kartu profil agen */}
+      {view === 'tim' && (
+        <div style={{ position: 'absolute', top: 60, left: 0, right: 0, bottom: 0, zIndex: 15, background: 'rgba(8, 10, 15, 0.72)', backdropFilter: 'blur(3px)', overflowY: 'auto', padding: '16px 14px 22px', fontFamily: 'system-ui, sans-serif' }}>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', maxWidth: 1080, margin: '0 auto' }}>
+            {WORKSTATIONS.map((w) => {
+              const st = agentStates[w.id]
+              const jumlah = tasks.filter((t) => t.agentId === w.id && t.status === 'rengse').length
+              return (
+                <div key={w.id} style={{ flex: '1 1 300px', minWidth: 270, background: 'rgba(14,18,26,0.94)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '16px 16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <Avatar person={w} size={52} />
+                    <div>
+                      <div style={{ fontSize: 16.5, fontWeight: 800, color: '#eef3f9' }}>{w.name}</div>
+                      <div style={{ fontSize: 12.5, color: '#9fc1e8', fontWeight: 700 }}>{w.role}</div>
+                    </div>
+                    <span style={{ marginLeft: 'auto', width: 10, height: 10, borderRadius: '50%', background: st === 'working' ? '#f2c94c' : st === 'done' ? '#57a85e' : '#5b7189' }} />
+                  </div>
+                  <div style={{ fontSize: 12.5, color: '#a9bccd', marginTop: 10, lineHeight: 1.55 }}>
+                    {st === 'working' ? '⏳ Sedang mengerjakan tugas…' : w.status}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#7186a0', marginTop: 4 }}>{jumlah} tugas selesai sejauh ini</div>
+                  {w.skills && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 10 }}>
+                      {w.skills.map((sk) => <span key={sk} style={chipStyle('rgba(47,111,208,0.3)', '#bcd6f7')}>{sk}</span>)}
+                    </div>
+                  )}
+                  {w.tools && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
+                      {w.tools.map((tl) => <span key={tl} style={chipStyle('rgba(255,255,255,0.1)', '#dbe5f0')}>🛠 {tl}</span>)}
+                    </div>
+                  )}
+                  <button onClick={() => { setSelected(w); bukaKantor() }} style={{ ...btnPrimary(false), marginTop: 13 }}>
+                    🚀 Beri Tugas ke {w.name.split(' ')[0]}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 12, color: '#7186a0', marginTop: 14 }}>
+            Enam agen AI sungguhan di meja kerja — plus Tania, Fajar, Laras, Bagas, Andi, Rina, dan Joko sebagai staf pendukung di dalam kantor.
+          </div>
+        </div>
+      )}
     </div>
   )
 }

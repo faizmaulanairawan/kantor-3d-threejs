@@ -257,9 +257,8 @@ export function Workstation({
       >
         {/* meja koneng caang ala video diorama + strip RGB di tepi depan */}
         <RoundedBox args={[1.9, 0.07, 0.95]} radius={0.02} smoothness={4} position={[0, 0.74, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color="#f2b41f" roughness={0.42} />
+          <meshStandardMaterial color="#dcbd8f" roughness={0.5} />
         </RoundedBox>
-        <RGBStrip position={[0, 0.71, 0.485]} size={[1.86, 0.028, 0.02]} offset={data.id === 'meja-2' || data.id === 'meja-5' ? 0.4 : data.id === 'meja-3' || data.id === 'meja-6' ? 0.7 : 0.05} />
         {[-0.88, 0.88].map((x) => (
           <mesh key={x} position={[x, 0.37, 0]} castShadow>
             <boxGeometry args={[0.07, 0.74, 0.8]} />
@@ -268,7 +267,7 @@ export function Workstation({
         ))}
         {/* unit laci */}
         <RoundedBox args={[0.5, 0.56, 0.7]} radius={0.02} smoothness={4} position={[-0.62, 0.42, 0]} castShadow>
-          <meshStandardMaterial color="#26262b" roughness={0.7} />
+          <meshStandardMaterial color="#efe8da" roughness={0.7} />
         </RoundedBox>
         {[0.58, 0.42].map((y) => (
           <mesh key={y} position={[-0.62, y, 0.36]}>

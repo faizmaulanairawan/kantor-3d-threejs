@@ -6,7 +6,7 @@ import { Workstation, Plant, FilingCabinet, PrinterStation, Sofa, HangingLamp, B
 import { SeatedAgent, WalkingAgent, StandingAgent } from './Agents.jsx'
 import { WORKSTATIONS, WALKERS, STANDERS } from '../data.js'
 
-const WALL = '#33363b'
+const WALL = '#e7ddc8'
 
 function BackWallWithWindows() {
   const pillars = [-9.75, -6.7, -3.35, 0, 3.35, 6.7, 9.75]
@@ -31,7 +31,7 @@ function BackWallWithWindows() {
       {[-8.2, -5, -1.65, 1.65, 5, 8.2].map((x) => (
         <mesh key={x} position={[x, 1.95, -7]}>
           <planeGeometry args={[2.85, 2.3]} />
-          <meshStandardMaterial color="#54687e" transparent opacity={0.4} roughness={0.08} metalness={0.2} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#33507a" transparent opacity={0.5} roughness={0.08} metalness={0.2} side={THREE.DoubleSide} />
         </mesh>
       ))}
     </group>
@@ -45,7 +45,7 @@ function LeftWallDecor() {
     <group>
       <mesh position={[-10, 2.1, 0]} receiveShadow castShadow>
         <boxGeometry args={[0.25, 4.2, 14]} />
-        <meshStandardMaterial color="#2e3138" roughness={0.95} />
+        <meshStandardMaterial color="#ddd2ba" roughness={0.95} />
       </mesh>
       {/* papan tulis */}
       <group position={[-9.85, 2.1, -3.4]} rotation={[0, Math.PI / 2, 0]}>
@@ -113,7 +113,7 @@ function MeetingCorner() {
   return (
     <group position={[-7.3, 0, 4.6]}>
       <RoundedBox args={[2.7, 0.07, 1.25]} radius={0.02} smoothness={4} position={[0, 0.73, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#f2b41f" roughness={0.42} />
+        <meshStandardMaterial color="#dcbd8f" roughness={0.5} />
       </RoundedBox>
       {[-1.15, 1.15].map((x) => (
         <mesh key={x} position={[x, 0.35, 0]} castShadow>
@@ -208,22 +208,64 @@ function GlassRoom() {
       {post(-4.9, 2.35)}
       {post(-4.9, 6.85)}
       {/* tihang panto koneng */}
-      {post(-4.9, 4.25, YELLOW)}
-      {post(-4.9, 5.35, YELLOW)}
+      {post(-4.9, 4.25)}
+      {post(-4.9, 5.35)}
+    </group>
+  )
+}
+
+
+/** Pemandangan peuting di luar jandela tukang: taneuh, tangkal pinus, bulan */
+function NightOutside() {
+  const pines = [
+    [-12.5, -11, 4.6], [-9.5, -13, 5.6], [-6.8, -10.5, 3.8], [-4.2, -12.5, 5.0],
+    [-1.5, -10, 3.4], [1.2, -13.5, 5.8], [3.8, -10.8, 4.2], [6.5, -12.8, 5.2],
+    [9.2, -10.4, 3.9], [12.3, -12.2, 5.0], [-11, -15, 6.4], [0.5, -16, 6.8], [8, -15.5, 6.2],
+  ]
+  return (
+    <group>
+      {/* taneuh peuting di luar rohangan */}
+      <mesh position={[0, -0.05, -19.5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[90, 25]} />
+        <meshStandardMaterial color="#13202c" roughness={1} />
+      </mesh>
+      {pines.map(([x, z, h], i) => (
+        <group key={i} position={[x, 0, z]}>
+          <mesh position={[0, h * 0.16, 0]}>
+            <cylinderGeometry args={[0.09, 0.14, h * 0.32, 6]} />
+            <meshStandardMaterial color="#2a2019" roughness={1} />
+          </mesh>
+          {[0.4, 0.6, 0.8].map((f, j) => (
+            <mesh key={j} position={[0, h * f, 0]}>
+              <coneGeometry args={[h * (0.3 - j * 0.065), h * 0.36, 8]} />
+              <meshStandardMaterial color={j === 1 ? '#24402f' : '#1d3527'} roughness={1} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* bulan + halo na */}
+      <mesh position={[-6.5, 5.6, -22.1]}>
+        <circleGeometry args={[1.5, 32]} />
+        <meshBasicMaterial color="#f6ecd2" transparent opacity={0.13} />
+      </mesh>
+      <mesh position={[-6.5, 5.6, -22]}>
+        <circleGeometry args={[0.85, 32]} />
+        <meshBasicMaterial color="#f6ecd2" />
+      </mesh>
     </group>
   )
 }
 
 export default function OfficeScene({ playing, hoveredId, selectedId, agentStates = {}, onHover, onSelect }) {
-  const wood = useMemo(() => woodTexture(true), [])
+  const wood = useMemo(() => woodTexture(false), [])
   return (
     <>
-      <color attach="background" args={['#0c0c0e']} />
-      <fog attach="fog" args={['#0c0c0e', 38, 95]} />
+      <color attach="background" args={['#18293f']} />
+      <fog attach="fog" args={['#18293f', 34, 88]} />
 
       {/* cahaya studio terang ala render diorama */}
-      <hemisphereLight args={['#e6edf5', '#7a6248', 0.8]} />
-      <ambientLight intensity={0.3} />
+      <hemisphereLight args={['#fff4e0', '#8a6f4d', 1.05]} />
+      <ambientLight intensity={0.5} />
       <directionalLight
         position={[7, 12, 6]}
         intensity={1.7}
@@ -244,27 +286,20 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       {/* taneuh studio poek di handapeun diorama */}
       <mesh position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[300, 300]} />
-        <meshStandardMaterial color="#101012" roughness={1} />
+        <meshStandardMaterial color="#0d1826" roughness={1} />
       </mesh>
       {/* pondasi/alas model diorama */}
       <mesh position={[0, -0.102, 0]}>
         <boxGeometry args={[20.4, 0.18, 14.4]} />
-        <meshStandardMaterial color="#141519" roughness={0.9} />
+        <meshStandardMaterial color="#222b36" roughness={0.9} />
       </mesh>
       {/* lantai poek + karpet abu */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[20, 14]} />
         <meshStandardMaterial map={wood} roughness={0.75} />
       </mesh>
-      <mesh position={[0, 0.006, -2.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[18.4, 5.2]} />
-        <meshStandardMaterial color="#26262b" roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.006, 4.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[18.4, 3.4]} />
-        <meshStandardMaterial color="#2b2b30" roughness={1} />
-      </mesh>
 
+      <NightOutside />
       <BackWallWithWindows />
       <LeftWallDecor />
 
@@ -272,7 +307,7 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       {[-4, 0, 4].map((z) => (
         <mesh key={z} position={[0, 4.25, z]} castShadow>
           <boxGeometry args={[20, 0.18, 0.3]} />
-          <meshStandardMaterial color="#43434a" roughness={0.7} />
+          <meshStandardMaterial color="#d9cfb6" roughness={0.7} />
         </mesh>
       ))}
       {[-5.6, 0, 5.6].map((x) =>
@@ -341,7 +376,7 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       {/* karpet di area santai */}
       <mesh position={[7.5, 0.012, 4.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[5.2, 3.6]} />
-        <meshStandardMaterial color="#43434a" roughness={1} />
+        <meshStandardMaterial color="#b08968" roughness={1} />
       </mesh>
       <GlassCoffeeTable position={[7.6, 0, 4.9]} rotationY={0} />
       <LuxuryArmchair position={[6.1, 0, 4.15]} rotationY={Math.PI / 2} />
@@ -349,7 +384,7 @@ export default function OfficeScene({ playing, hoveredId, selectedId, agentState
       <GoldFloorLamp position={[9.45, 0, 3.35]} />
       <Aquarium position={[-3.4, 0, 6.3]} rotationY={0.06} />
       <TrophyShelf position={[9.5, 0, 0.9]} rotationY={-Math.PI / 2} />
-      <BeanBag position={[6.9, 0, 6.5]} color="#f2b41f" />
+      <BeanBag position={[6.9, 0, 6.5]} color="#c96f4a" />
       <BeanBag position={[3.2, 0, 6.15]} color="#55555e" />
       <FilingCabinet position={[-8.6, 0, -6.6]} rotationY={0} />
       <FilingCabinet position={[-7.6, 0, -6.6]} rotationY={0} />

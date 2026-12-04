@@ -31,6 +31,44 @@ function Head({ skin, hairColor, y = 0, glasses = false }) {
   )
 }
 
+
+/** Label ngaran ngambang di luhur sirah, siga dina video Lamplark */
+const tagCache = {}
+function nameTagTexture(name, color) {
+  const key = name + '|' + color
+  if (tagCache[key]) return tagCache[key]
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 64
+  const x = c.getContext('2d')
+  x.beginPath()
+  if (x.roundRect) x.roundRect(4, 6, 248, 52, 26)
+  else x.rect(4, 6, 248, 52)
+  x.fillStyle = 'rgba(10, 14, 20, 0.72)'
+  x.fill()
+  x.beginPath()
+  x.arc(36, 32, 11, 0, Math.PI * 2)
+  x.fillStyle = color
+  x.fill()
+  x.font = '700 29px system-ui, sans-serif'
+  x.fillStyle = '#ffffff'
+  x.textBaseline = 'middle'
+  x.fillText(name, 58, 34)
+  const tex = new THREE.CanvasTexture(c)
+  tex.anisotropy = 4
+  tagCache[key] = tex
+  return tex
+}
+
+function NameTag({ name, color, y }) {
+  const tex = useMemo(() => nameTagTexture(name.split(' ')[0], color), [name, color])
+  return (
+    <sprite position={[0, y, 0]} scale={[1.18, 0.3, 1]}>
+      <spriteMaterial map={tex} transparent depthWrite={false} />
+    </sprite>
+  )
+}
+
 /**
  * Agen duduk di kursi stasiun kerja.
  * Dipasang di dalam grup Workstation: posisi kursi lokal [0,0,0.78], menghadap -z.
@@ -119,6 +157,7 @@ export function SeatedAgent({ data, playing, working = false, done = false, onHo
           <Head skin={data.skin} hairColor={data.hairColor} y={1.36} glasses={data.glasses} />
         </group>
       </group>
+      <NameTag name={data.name} color={data.shirt} y={1.9} />
     </group>
   )
 }
@@ -216,6 +255,7 @@ export function StandingAgent({ data, playing, hovered, selected, onHover, onSel
           <Head skin={data.skin} hairColor={data.hairColor} y={1.74} glasses={data.glasses} />
         </group>
       </group>
+      <NameTag name={data.name} color={data.shirt} y={2.18} />
     </group>
   )
 }
@@ -359,6 +399,7 @@ export function WalkingAgent({ data, playing, hovered, selected, onHover, onSele
         )}
         <Head skin={data.skin} hairColor={data.hairColor} y={1.74} glasses={data.glasses} />
       </group>
+      <NameTag name={data.name} color={data.shirt} y={2.18} />
     </group>
   )
 }
