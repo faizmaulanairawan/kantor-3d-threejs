@@ -6,7 +6,7 @@ export const WORKSTATIONS = [
   {
     id: 'meja-1', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'penulis',
-    name: 'Sinta Maharani', role: 'Penulis',
+    name: 'Asep', role: 'Penulis',
     skill: 'Menulis surat, caption, artikel, deskripsi produk, dan teks promosi.',
     skills: ['Surat & Dokumen', 'Caption Promosi', 'Artikel & Blog'],
     tools: ['Penulis AI', 'Pemeriksa Ejaan'],
@@ -17,7 +17,7 @@ export const WORKSTATIONS = [
   {
     id: 'meja-2', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'riset',
-    name: 'Bimo Prasetyo', role: 'Peneliti',
+    name: 'Asep', role: 'Peneliti',
     skill: 'Menyusun riset dan ringkasan topik secara terstruktur.',
     skills: ['Riset Topik', 'Ringkasan', 'Perbandingan'],
     tools: ['Mesin Pencari', 'Perangkum'],
@@ -28,7 +28,7 @@ export const WORKSTATIONS = [
   {
     id: 'meja-3', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'perencana',
-    name: 'Raka Aditya', role: 'Perencana',
+    name: 'Asep', role: 'Perencana',
     skill: 'Menyusun rencana kerja, langkah-langkah, jadwal, dan prioritas.',
     skills: ['Rencana Kerja', 'Penjadwalan', 'Prioritas'],
     tools: ['Papan Tugas', 'Kalender'],
@@ -39,7 +39,7 @@ export const WORKSTATIONS = [
   {
     id: 'meja-4', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'analis',
-    name: 'Dewi Anggraini', role: 'Analis',
+    name: 'Asep', role: 'Analis',
     skill: 'Menganalisis masalah/data, pro-kontra, risiko, dan rekomendasi.',
     skills: ['Analisis Data', 'Pro & Kontra', 'Rekomendasi'],
     tools: ['Lembar Data', 'Kalkulator'],
@@ -50,7 +50,7 @@ export const WORKSTATIONS = [
   {
     id: 'meja-5', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'devweb',
-    name: 'Galih Nugraha', role: 'Pengembang Web',
+    name: 'Asep', role: 'Pengembang Web',
     skill: 'Menulis kode HTML, CSS, JavaScript, dan React yang lengkap.',
     skills: ['HTML & CSS', 'JavaScript', 'React'],
     tools: ['Editor Kode', 'Pratinjau Web'],
@@ -61,7 +61,7 @@ export const WORKSTATIONS = [
   {
     id: 'meja-6', kind: 'meja', hasAgent: true, chairColor: '#43434a',
     agentKey: 'devandroid',
-    name: 'Nadia Safitri', role: 'Pengembang Android',
+    name: 'Asep', role: 'Pengembang Android',
     skill: 'Menulis kode aplikasi Android dengan Kotlin dan XML.',
     skills: ['Kotlin', 'XML Layout', 'Android'],
     tools: ['Editor Kode', 'Emulator'],

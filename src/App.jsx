@@ -741,7 +741,7 @@ export default function App() {
               {showProyek && (
                 <div style={{ marginTop: 11 }}>
                   <div style={{ fontSize: 12.5, color: '#a9bccd', lineHeight: 1.55 }}>
-                    Tulis <b style={{ color: '#e9eef5' }}>satu proyek besar</b> — tim membaginya berurutan: <b style={{ color: '#e9eef5' }}>Bimo</b> riset → <b style={{ color: '#e9eef5' }}>Raka</b> rencana → <b style={{ color: '#e9eef5' }}>Sinta</b> konten → <b style={{ color: '#e9eef5' }}>Galih</b> front end → <b style={{ color: '#e9eef5' }}>Nadia</b> back end → <b style={{ color: '#e9eef5' }}>Dewi</b> evaluasi.
+                    Tulis <b style={{ color: '#e9eef5' }}>satu proyek besar</b> — <b style={{ color: '#e9eef5' }}>tim Asep</b> membaginya berurutan: riset → rencana → konten → front end → back end → evaluasi.
                   </div>
                   {proyek && (
                     <div style={{ marginTop: 9, display: 'flex', flexDirection: 'column', gap: 5 }}>
