@@ -641,6 +641,27 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(url), 4000)
   }
 
+  /* Pratinjau Web: bila hasil mengandung dokumen HTML utuh, ekstrak lalu buka
+     sebagai halaman web hidup di tab baru (Blob URL). */
+  const ekstrakHtml = (teks) => {
+    if (!teks) return null
+    const blok = teks.match(/```(?:html|HTML)?\s*\n([\s\S]*?)```/)
+    if (blok && /<html|<!DOCTYPE/i.test(blok[1])) return blok[1]
+    const mulai = teks.search(/<!DOCTYPE html|<html[\s>]/i)
+    if (mulai >= 0) {
+      const akhir = teks.toLowerCase().lastIndexOf('</html>')
+      return akhir > mulai ? teks.slice(mulai, akhir + 7) : teks.slice(mulai)
+    }
+    return null
+  }
+  const pratinjauWeb = (t) => {
+    const html = ekstrakHtml(t.result)
+    if (!html) return
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+    window.open(url, '_blank', 'noopener')
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  }
+
   /* Ulangi: jalankan ulang instruksi yang sama sebagai tugas BARU dalam antrean. */
   const ulangiTugas = (t) => {
     const agent = agenDariKey(t.agentKey)
@@ -760,6 +781,7 @@ export default function App() {
             )}
             {t.result && <button onClick={() => copyResult(t.result)} style={aksiBtn('#9fc1e8')}>📄 Salin</button>}
             {t.result && <button onClick={() => unduhHasil(t)} style={aksiBtn('#9fc1e8')}>⬇ Unduh</button>}
+            {t.result && ekstrakHtml(t.result) && <button onClick={() => pratinjauWeb(t)} style={aksiBtn('#8be0a4')}>🌐 Pratinjau Web</button>}
             <button onClick={() => deleteTask(t.id)} style={aksiBtn('#ff9d97')}>🗑 Hapus</button>
           </div>
         )}
