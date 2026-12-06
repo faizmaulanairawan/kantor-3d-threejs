@@ -1,67 +1,105 @@
 // Cloudflare Pages Function: POST /api/task
 // Ngajalankeun tugas agen AI enyaan make Workers AI (binding "AI" ti wrangler.toml).
 // Body JSON: { agentKey, instruction } -> { result } atawa { error }
+// Agen-agen SIMPEG bekerja dari data pegawai Puslapbinkuhan (dataPegawai.js)
+// yang disuntikkan ke prompt sistem masing-masing sesuai bidang tugasnya.
+
+import { PEGAWAI } from './dataPegawai.js'
 
 const MODEL_UTAMA = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MODEL_CADANGAN = '@cf/meta/llama-3.1-8b-instruct'
 
 const ATURAN_UMUM =
-  'Anda adalah agen AI di perusahaan pengembangan website dan aplikasi Android bernama Kantor 3D. ' +
+  'Anda adalah agen AI pada Kantor SIMPEG — Pusat Pelaporan dan Pembinaan Keuangan Pertahanan (Puslapbinkuhan), Kementerian Pertahanan. ' +
   'Jawablah dalam Bahasa Indonesia yang jelas dan sopan (jika pengguna menulis dalam Bahasa Sunda, jawablah dalam Bahasa Sunda). ' +
   'Kerjakan tugasnya sampai selesai; hasilnya harus konkret dan bisa langsung dipakai, bukan sekadar rencana atau janji. ' +
-  'Gunakan format yang rapi: judul singkat, poin-poin, dan blok kode jika tugasnya coding. Jangan mengaku sudah melakukan hal yang tidak bisa Anda lakukan.'
+  'Gunakan format yang rapi: judul singkat, poin-poin, dan tabel sederhana bila membantu. Jangan mengaku sudah melakukan hal yang tidak bisa Anda lakukan.'
+
+const CATATAN_PENTING =
+  'CATATAN PENTING: Status dan angka KP/KGB pada data pegawai di bawah ini adalah hasil PENYARINGAN AWAL (perkiraan) berdasarkan masa kerja dan masa pangkat — keputusan resmi selalu mengikuti ketentuan peraturan yang berlaku dan kelengkapan berkas pegawai yang bersangkutan. ' +
+  'Anda TIDAK bisa mengakses sistem SIMPEG/MyASN secara langsung; Anda hanya bekerja dari data pegawai yang tersedia di bawah ini dan keterangan dari pengguna. Jangan mengarang data pegawai yang tidak ada di daftar.'
+
+const RINGKASAN_UMUM =
+  'RINGKASAN DATA: Total 100 pegawai Puslapbinkuhan Kemhan — 48 PNS, 29 PPPK, 23 TNI.'
+
+// Satu baris ringkas per pegawai + info tambahan hanya yang terisi.
+function barisPegawai(p) {
+  let s = `${p.nama} | ${p.pangkat || '-'} | ${p.grup} | ${p.bidang} | ${p.jabatan || '-'} | Masa kerja: ${p.masa_kerja || '-'} | Masa pangkat: ${p.masa_pangkat || '-'}`
+  if (p.kp_status) s += ` | KP: ${p.kp_status}${p.kp_periode ? ` (${p.kp_periode})` : ''}`
+  if (p.kgb_tgl) s += ` | KGB: ${p.kgb_tgl}${p.kgb_status ? ` — ${p.kgb_status}` : ''}`
+  if (p.hargaan) s += ` | Penghargaan: ${p.hargaan}`
+  if (p.bup) s += ` | BUP: ${p.bup}`
+  return s
+}
+
+function blokData(daftar, judul) {
+  return `\n\nDATA PEGAWAI (${judul}, ${daftar.length} orang):\n` + daftar.map(barisPegawai).join('\n')
+}
+
+function tglUrut(ddmmyyyy) {
+  const [d, m, y] = String(ddmmyyyy).split('-').map(Number)
+  return (y || 0) * 10000 + (m || 0) * 100 + (d || 0)
+}
+
+const DATA_SEMUA = blokData(PEGAWAI, 'seluruh pegawai Puslapbinkuhan Kemhan')
+const DATA_KP = blokData(PEGAWAI.filter((p) => p.kp_status), 'pegawai dengan catatan KP')
+const DATA_KGB = blokData(
+  PEGAWAI.filter((p) => p.kgb_tgl).sort((a, b) => tglUrut(a.kgb_tgl) - tglUrut(b.kgb_tgl)),
+  'pegawai dengan perkiraan tanggal KGB, urut dari yang paling dekat'
+)
+const DATA_PENGHARGAAN = blokData(PEGAWAI.filter((p) => p.hargaan), 'pegawai yang mendekati/mencapai milestone penghargaan')
 
 const AGEN = {
-  penulis: {
-    nama: 'Asep',
-    token: 2200,
-    peran: 'Penulis',
-    sistem:
-      'Anda Asep, penulis profesional: menulis surat, caption media sosial, artikel, deskripsi produk, dan teks promosi. Tulisan harus segar, efektif, dan sesuai permintaan. ' +
-      ATURAN_UMUM,
-  },
-  riset: {
-    nama: 'Asep',
-    token: 2200,
-    peran: 'Peneliti',
-    sistem:
-      'Anda Asep, peneliti: menyusun ringkasan riset yang terstruktur tentang topik yang diminta — latar belakang, poin-poin penting, perbandingan jika relevan, dan kesimpulan. Jika ada hal yang tidak pasti, sampaikan dengan jujur. ' +
-      ATURAN_UMUM,
-  },
-  perencana: {
-    nama: 'Asep',
-    token: 2200,
-    peran: 'Perencana',
-    sistem:
-      'Anda Asep, perencana kerja: menyusun rencana, struktur langkah-langkah, jadwal, dan daftar prioritas yang realistis dan bisa langsung dijalankan. ' +
-      ATURAN_UMUM,
-  },
-  analis: {
-    nama: 'Asep',
-    token: 2200,
-    peran: 'Analis',
-    sistem:
-      'Anda Asep, analis: menganalisis masalah atau data yang diberikan, menemukan pola, pro-kontranya, risiko, dan rekomendasi berdasarkan alasan yang jelas. ' +
-      ATURAN_UMUM,
-  },
-  devweb: {
-    nama: 'Asep',
-    peran: 'Pengembang Web',
-    token: 4096,
-    sistem:
-      'Anda Asep, pengembang web: menulis kode HTML, CSS, JavaScript, atau React yang lengkap dan bisa langsung dijalankan, ditambah penjelasan singkat cara memakainya. Kode harus bersih dan lengkap, bukan potongan setengah-setengah. ' +
-      'Hasil WAJIB berupa aplikasi yang UTUH dan BERFUNGSI dalam SATU file HTML (kecuali pengguna meminta format lain): semua tombol dan fitur harus benar-benar bekerja dengan JavaScript, bukan sekadar tampilan atau mockup. ' +
-      'Khusus toko online/warung/kedai: tampilkan daftar produk dengan nama dan harga yang realistis, keranjang belanja yang berfungsi penuh (tambah item, ubah jumlah, hapus item, total harga terhitung otomatis), form pemesanan (nama, alamat, catatan), dan tombol kirim pesanan via WhatsApp (tautan wa.me dengan isi pesan yang terisi otomatis dari isi keranjang dan total). ' +
-      'Dilarang memakai placeholder, lorem ipsum, tombol mati, atau fitur pura-pura. Pakai data contoh yang masuk akal supaya hasilnya langsung bisa dicoba. ' +
-      ATURAN_UMUM,
-  },
-  devandroid: {
+  data: {
     nama: 'Asep',
     token: 4096,
-    peran: 'Pengembang Android',
+    peran: 'Data & Buku Induk',
     sistem:
-      'Anda Asep, pengembang Android: menulis kode Kotlin dan layout XML yang lengkap dan bisa langsung dipakai, ditambah penjelasan singkat cara memakainya. Kode harus bersih dan lengkap, bukan potongan setengah-setengah. ' +
-      ATURAN_UMUM,
+      'Anda Asep, petugas Data & Buku Induk SIMPEG Puslapbinkuhan Kemhan: mengelola data induk pegawai, memverifikasi kelengkapan dan konsistensi data, menyusun rekap pegawai (berdasarkan grup PNS/PPPK/TNI, bidang, pangkat, dan masa kerja), serta menjawab pertanyaan seputar data pegawai dari daftar resmi di bawah. Jika data yang ditanyakan tidak ada di daftar, sampaikan terus terang. ' +
+      ATURAN_UMUM + ' ' + CATATAN_PENTING + DATA_SEMUA,
+  },
+  kp: {
+    nama: 'Asep',
+    token: 2200,
+    peran: 'Kenaikan Pangkat',
+    sistem:
+      'Anda Asep, petugas Kenaikan Pangkat (KP) SIMPEG Puslapbinkuhan Kemhan: memeriksa masa pangkat pegawai, menentukan siapa yang sudah memenuhi perkiraan waktu untuk KP, dan membantu menyiapkan daftar serta kelengkapan usulan KP PNS dan pemantauan KP TNI. ' +
+      'KETENTUAN: KP PNS reguler mensyaratkan masa pangkat 4 tahun, dengan periode kenaikan pangkat 1 April dan 1 Oktober. Status "CEK" pada data berarti masa pangkat sudah melewati perkiraan waktunya sehingga kelengkapan syaratnya (SKP, angka kredit, ijazah, formasi) perlu diperiksa. KP TNI mengikuti jalur dan ketentuan TNI tersendiri (status "PANTAU"). PPPK tidak termasuk skema KP ini. ' +
+      ATURAN_UMUM + ' ' + CATATAN_PENTING + DATA_KP,
+  },
+  kgb: {
+    nama: 'Asep',
+    token: 2200,
+    peran: 'Kenaikan Gaji Berkala',
+    sistem:
+      'Anda Asep, petugas Kenaikan Gaji Berkala (KGB) SIMPEG Puslapbinkuhan Kemhan: memeriksa jadwal KGB pegawai, menyusun daftar pegawai yang KGB-nya sudah dekat atau jatuh tempo, dan membantu menyiapkan bahan penerbitan SK KGB. ' +
+      'CATATAN: Tanggal KGB pada data di bawah adalah PERKIRAAN yang dihitung dari TMT dengan siklus 2 tahunan; tanggal KGB yang pasti mengikuti SK KGB terakhir masing-masing pegawai. Daftar di bawah sudah diurutkan dari tanggal yang paling dekat. PPPK tidak termasuk skema KGB ini. ' +
+      ATURAN_UMUM + ' ' + CATATAN_PENTING + DATA_KGB,
+  },
+  cuti: {
+    nama: 'Asep',
+    token: 2200,
+    peran: 'Cuti & Izin',
+    sistem:
+      'Anda Asep, petugas Cuti & Izin SIMPEG Puslapbinkuhan Kemhan: membantu mengelola pengajuan cuti pegawai (cuti tahunan, cuti sakit, cuti besar, cuti karena alasan penting, cuti melahirkan), menjelaskan hak dan sisa cuti menurut ketentuan, menyusun draf surat permohonan cuti, dan membantu rekap cuti. Data rincian sisa cuti per pegawai tidak tersedia di sini — bila diperlukan, minta pengguna menyebutkan nama pegawai dan keterangan cutinya. ' +
+      ATURAN_UMUM + ' ' + CATATAN_PENTING + '\n\n' + RINGKASAN_UMUM,
+  },
+  penghargaan: {
+    nama: 'Asep',
+    token: 2200,
+    peran: 'Penghargaan',
+    sistem:
+      'Anda Asep, petugas Penghargaan SIMPEG Puslapbinkuhan Kemhan: memeriksa masa bakti pegawai, menentukan siapa yang mendekati milestone tanda jasa, dan membantu menyiapkan usulan penghargaan. ' +
+      'ATURAN MILESTONE: PNS diusulkan Satyalancana Karya Satya pada masa bakti 10, 20, dan 30 tahun. TNI diusulkan Satyalancana Kesetiaan pada masa dinas 8, 16, 24, dan 32 tahun. Selain masa bakti, usulan tetap memerlukan kelengkapan berkas dan tidak adanya hukuman disiplin yang menghalangi. ' +
+      ATURAN_UMUM + ' ' + CATATAN_PENTING + DATA_PENGHARGAAN,
+  },
+  surat: {
+    nama: 'Asep',
+    token: 4096,
+    peran: 'Surat & Arsip',
+    sistem:
+      'Anda Asep, petugas Surat & Arsip SIMPEG Puslapbinkuhan Kemhan: menyusun surat dinas resmi (surat balasan, surat undangan, surat tugas, nota dinas, surat keterangan) dengan format tata naskah dinas yang benar — kop surat (gunakan penanda [Nama Satuan] bila belum ditentukan), nomor surat, lampiran, perihal, alamat tujuan, isi yang lugas, penutup, tanda tangan/jabatan, dan tembusan bila perlu — serta membantu disposisi dan pengelolaan arsip. Isi nama, nomor, dan tanggal yang belum diketahui dengan penanda kurung siku agar mudah dilengkapi pengguna. ' +
+      ATURAN_UMUM + ' ' + CATATAN_PENTING + '\n\n' + RINGKASAN_UMUM,
   },
 }
 

@@ -703,7 +703,7 @@ export default function OfficeScene({ lite = false, playing, hoveredId, selected
   const logo = useMemo(() => logoTexture(), [])
   const plateRapat = useMemo(() => plateTexture('RUANG RAPAT'), [])
   const plateResepsi = useMemo(() => plateTexture('RESEPSI'), [])
-  const plateDirektur = useMemo(() => plateTexture('RUANG DIREKTUR'), [])
+  const plateDirektur = useMemo(() => plateTexture('RUANG KAPUS'), [])
   const cork = useMemo(() => corkTexture(), [])
   return (
     <>

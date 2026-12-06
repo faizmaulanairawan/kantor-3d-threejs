@@ -134,12 +134,12 @@ function ChatBubble({ phrases, offset = 0, y = 2.62, cycle = 13, show = 3.6, pla
 }
 
 const AGENT_BUBBLES = {
-  penulis: ['Naskah hampir jadi…', 'Judulnya apa ya?'],
-  riset: ['Datanya menarik nih', 'Cek sumber dulu ya'],
-  perencana: ['Roadmap aman', 'Sprint berikutnya…'],
-  analis: ['Angkanya naik!', 'Grafiknya bagus'],
-  devweb: ['Deploy jam tiga ya', 'Bug-nya ketemu!'],
-  devandroid: ['Build sukses!', 'Tes di HP dulu'],
+  data: ['Data harus akurat', 'Buku induk dicek dulu', 'Rekap pegawai beres'],
+  kp: ['Periode April sebentar lagi', 'Masa pangkat dicek dulu', 'Berkas KP harus lengkap'],
+  kgb: ['Cek SK KGB dulu', 'KGB jangan sampai telat', 'Masa kerja golongan pas'],
+  cuti: ['Sisa cuti jangan hangus', 'Formulir cutinya mana?', 'Cuti tahunan masih ada'],
+  penghargaan: ['Siapkan usulan Satyalancana', 'Masa baktinya sudah cukup', 'Tanda jasa tahun ini'],
+  surat: ['Disposisi dulu ya', 'Nomor suratnya dicek', 'Tata naskah harus rapi'],
 }
 const STANDER_BUBBLES = {
   presenter: ['Sprint kita on-track!', 'Fokus deadline ya'],

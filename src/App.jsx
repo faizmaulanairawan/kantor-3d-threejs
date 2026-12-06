@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import * as THREE from 'three'
 import OfficeScene from './components/OfficeScene.jsx'
 import { WORKSTATIONS, STANDERS } from './data.js'
+import PEGAWAI from './pegawai.json'
 
 /**
  * Pencahayaan lingkungan studio (IBL) dari RoomEnvironment:
@@ -266,14 +267,14 @@ const fmtDurasi = (mulai, selesai) => {
   return `${j} jam ${m % 60} mnt`
 }
 
-/* ===== Proyek Tim: satu proyek besar dikerjakan bersama sesuai keahlian ===== */
+/* ===== Layanan Tim: satu permintaan layanan kepegawaian diproses berurutan ===== */
 const TAHAP_PROYEK = [
-  { agentKey: 'riset', peran: 'Riset' },
-  { agentKey: 'perencana', peran: 'Perencanaan' },
-  { agentKey: 'penulis', peran: 'Konten & Teks' },
-  { agentKey: 'devweb', peran: 'Front End' },
-  { agentKey: 'devandroid', peran: 'Back End & Data' },
-  { agentKey: 'analis', peran: 'Pengujian & Evaluasi' },
+  { agentKey: 'data', peran: 'Verifikasi Data' },
+  { agentKey: 'kp', peran: 'Cek Kenaikan Pangkat' },
+  { agentKey: 'kgb', peran: 'Cek KGB' },
+  { agentKey: 'cuti', peran: 'Proses Cuti' },
+  { agentKey: 'penghargaan', peran: 'Usulan Penghargaan' },
+  { agentKey: 'surat', peran: 'Surat & Dokumen Akhir' },
 ]
 const agenDariKey = (key) => WORKSTATIONS.find((w) => w.agentKey === key)
 const ringkas = (t, n = 1000) => (t && t.length > n ? t.slice(0, n) + '…' : t || '')
@@ -282,22 +283,35 @@ function promptTahap(i, instr, prev) {
   const konteks = prev
     .map((p) => `--- Hasil tahap ${p.peran} (${p.oleh}) ---\n${ringkas(p.hasil)}`)
     .join('\n\n')
-  const dasar = `Proyek tim: "${instr}"\n\n${konteks}\n\nTugasmu sekarang: `
+  const dasar = `Layanan tim SIMPEG: "${instr}"\n\n${konteks}\n\nTugasmu sekarang: `
   switch (i) {
     case 0:
-      return `Proyek tim: "${instr}"\n\nTugasmu: lakukan RISET untuk proyek ini — target pengguna, kebutuhan utama, fitur yang relevan dari referensi sejenis, dan hal yang perlu dihindari. Tulis ringkas dan terstruktur.`
+      return `Layanan tim SIMPEG: "${instr}"\n\nTugasmu: lakukan VERIFIKASI DATA — identifikasi pegawai yang terkait dengan permintaan layanan ini dari data resmi, periksa kelengkapan dan konsistensi data mereka, dan sebutkan siapa saja yang relevan beserta data kuncinya (nama, pangkat, grup, bidang, masa kerja, masa pangkat). Tulis ringkas dan terstruktur.`
     case 1:
-      return dasar + 'buat RENCANA proyek berdasarkan hasil riset di atas: struktur/fitur utama, alur penggunaan, dan langkah pengerjaan.'
+      return dasar + 'periksa aspek KENAIKAN PANGKAT berdasarkan hasil verifikasi di atas: pegawai mana yang status KP-nya perlu dicek, periode kenaikan berikutnya, dan syarat/berkas yang masih harus dilengkapi.'
     case 2:
-      return dasar + 'tulis KONTEN/teks untuk proyek ini berdasarkan rencana di atas: judul utama, teks tiap bagian, dan ajakan (CTA).'
+      return dasar + 'periksa aspek KENAIKAN GAJI BERKALA (KGB) berdasarkan tahap-tahap sebelumnya: pegawai mana yang KGB-nya sudah dekat atau jatuh tempo, perkiraan tanggalnya, dan hal yang perlu disiapkan untuk penerbitan SK KGB.'
     case 3:
-      return dasar + 'bangun FRONT END-nya: tulis kode HTML/CSS/JavaScript satu file yang menerapkan rencana dan konten di atas.'
+      return dasar + 'proses aspek CUTI berdasarkan tahap-tahap sebelumnya: pegawai mana yang terkait pengajuan/sisa cuti dalam permintaan ini, jenis cuti yang relevan menurut ketentuan, dan langkah prosesnya.'
     case 4:
-      return dasar + 'rancang BACK END & DATA untuk proyek ini: daftar endpoint API, struktur data, dan contoh kode (server/validasi) yang mendukung front end di atas.'
+      return dasar + 'susun USULAN PENGHARGAAN berdasarkan tahap-tahap sebelumnya: pegawai mana yang mendekati atau mencapai milestone Satyalancana, jenis tanda jasanya, dan berkas usulan yang perlu disiapkan.'
     default:
-      return dasar + 'lakukan PENGUJIAN & EVALUASI akhir: checklist pengujian, risiko atau kelemahan yang kamu temukan dari hasil tahap-tahap di atas, dan rekomendasi apakah proyek siap dirilis.'
+      return dasar + 'susun SURAT & DOKUMEN AKHIR yang merangkum seluruh hasil tahap sebelumnya menjadi surat dinas/dokumen resmi yang siap dipakai (format tata naskah dinas: perihal, isi ringkas hasil tiap pemeriksaan, dan penutup). Lengkapi nama/nomor/tanggal yang belum diketahui dengan penanda kurung siku.'
   }
 }
+
+/* ===== Data Pegawai (tab Pegawai) ===== */
+const BIDANG_LIST = [...new Set(PEGAWAI.map((p) => p.bidang).filter(Boolean))]
+const parseTglDMY = (s) => {
+  if (!s) return null
+  const [d, m, y] = String(s).split('-').map(Number)
+  if (!d || !m || !y) return null
+  return new Date(y, m - 1, d)
+}
+const grupBadge = (g) =>
+  g === 'PNS' ? chipStyle('rgba(47,111,208,0.3)', '#bcd6f7')
+  : g === 'PPPK' ? chipStyle('rgba(107,70,193,0.35)', '#d6bcfa')
+  : chipStyle('rgba(232,118,44,0.3)', '#ffc9a3')
 
 const LS_KEY = 'kantor3d-tugas-v1'
 
@@ -344,7 +358,11 @@ export default function App() {
   const [prioritasDraft, setPrioritasDraft] = useState('Sedang')
   const [lanjutId, setLanjutId] = useState(null) // id tugas yang sedang dibuka form lanjutannya
   const [lanjutTeks, setLanjutTeks] = useState('')
-  const [view, setView] = useState('kantor') // kantor | papan | tim
+  const [view, setView] = useState('kantor') // kantor | papan | tim | pegawai
+  const [cariPegawai, setCariPegawai] = useState('')
+  const [grupPegawai, setGrupPegawai] = useState('Semua')
+  const [bidangPegawai, setBidangPegawai] = useState('Semua')
+  const [pilihPegawai, setPilihPegawai] = useState(null)
   const [walk, setWalk] = useState(false)
   const [nearAgent, setNearAgent] = useState(null)
   const [showProyek, setShowProyek] = useState(false)
@@ -382,6 +400,41 @@ export default function App() {
     ...WORKSTATIONS.map((w) => ({ data: w, x: w.position[0], z: w.position[2] + 0.78 })),
     ...STANDERS.map((st) => ({ data: st, x: st.position[0], z: st.position[2] })),
   ], [])
+
+  /* Statistik tab Pegawai, dihitung dari data pegawai */
+  const statistikPegawai = useMemo(() => {
+    const kini = new Date()
+    kini.setHours(0, 0, 0, 0)
+    const kgbDekat = PEGAWAI.filter((p) => {
+      const t = parseTglDMY(p.kgb_tgl)
+      if (!t) return false
+      const selisih = Math.round((t.getTime() - kini.getTime()) / 86400000)
+      return selisih >= 0 && selisih <= 180
+    }).length
+    return {
+      total: PEGAWAI.length,
+      pns: PEGAWAI.filter((p) => p.grup === 'PNS').length,
+      pppk: PEGAWAI.filter((p) => p.grup === 'PPPK').length,
+      tni: PEGAWAI.filter((p) => p.grup === 'TNI').length,
+      kpCek: PEGAWAI.filter((p) => (p.kp_status || '').includes('CEK')).length,
+      kgbDekat,
+      penghargaan: PEGAWAI.filter((p) => p.hargaan).length,
+      bup: PEGAWAI.filter((p) => p.bup).length,
+    }
+  }, [])
+
+  /* Daftar tab Pegawai: saring (grup/bidang/pencarian) + urut pangkat tertinggi dulu */
+  const daftarPegawai = useMemo(() => {
+    const q = cariPegawai.trim().toLowerCase()
+    return PEGAWAI.filter((p) =>
+      (grupPegawai === 'Semua' || p.grup === grupPegawai) &&
+      (bidangPegawai === 'Semua' || p.bidang === bidangPegawai) &&
+      (!q || (p.nama || '').toLowerCase().includes(q) || (p.jabatan || '').toLowerCase().includes(q))
+    ).sort((a, b) =>
+      (b.kode || 0) - (a.kode || 0) ||
+      String(a.pangkat_tmt || '9999-99-99').localeCompare(String(b.pangkat_tmt || '9999-99-99'))
+    )
+  }, [cariPegawai, grupPegawai, bidangPegawai])
 
   const handleHover = (id) => {
     setHoveredId(id)
@@ -514,7 +567,7 @@ export default function App() {
       const agent = agenDariKey(agentKey)
       setProyek((p) => ({ ...p, tahap: p.tahap.map((t, j) => (j === i ? { ...t, status: 'dikerjakan' } : t)) }))
       try {
-        const result = await panggilAgen(agent, promptTahap(i, p0.instruksi, hasil), `🤝 Proyek Tim — ${peran}: ${p0.instruksi}`)
+        const result = await panggilAgen(agent, promptTahap(i, p0.instruksi, hasil), `🤝 Layanan Tim — ${peran}: ${p0.instruksi}`)
         hasil.push({ peran, oleh: agent.name, hasil: result })
         setProyek((p) => ({ ...p, tahap: p.tahap.map((t, j) => (j === i ? { ...t, status: 'selesai', hasil: result, oleh: agent.name } : t)) }))
       } catch (e) {
@@ -534,8 +587,8 @@ export default function App() {
         id: 't' + Date.now().toString(36) + 'tim',
         agentId: 'tim',
         agentKey: 'tim',
-        agentName: '🤝 Tim Kantor',
-        role: 'Proyek Bersama',
+        agentName: '🤝 Tim SIMPEG',
+        role: 'Layanan Bersama',
         judul: buatJudul(p0.instruksi),
         prioritas: 'Sedang',
         instruction: p0.instruksi,
@@ -579,7 +632,7 @@ export default function App() {
   const runnerAktif = useRef(false)
   useEffect(() => {
     if (runnerAktif.current) return
-    if (proyek?.berjalan) return // Proyek Tim didahulukan; antrean lanjut setelahnya
+    if (proyek?.berjalan) return // Layanan Tim didahulukan; antrean lanjut setelahnya
     if (tasks.some((t) => t.status === 'dikerjakan')) return
     // antrean FIFO: ambil tugas 'antri' paling lama (daftar ditampilkan terbaru dulu)
     const berikutnya = [...tasks].reverse().find((t) => t.status === 'antri')
@@ -737,7 +790,7 @@ export default function App() {
   const aksiBtn = (color) => ({ background: 'transparent', border: 'none', color, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: 0 })
   const taskCard = (t, compact = false) => {
     const durasi = fmtDurasi(t.mulaiPada, t.selesaiPada)
-    const bisaDiagen = t.agentKey !== 'tim' // tugas gabungan Tim Kantor tidak bisa dilanjutkan/di ulangi per agen
+    const bisaDiagen = t.agentKey !== 'tim' // tugas gabungan Tim SIMPEG tidak bisa dilanjutkan/di ulangi per agen
     return (
       <div key={t.id} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderLeft: `4px solid ${t.status === 'selesai' ? '#4c9a52' : t.status === 'dikerjakan' ? '#e0a51f' : t.status === 'antri' ? '#7186a0' : '#d9534f'}`, borderRadius: 12, padding: '9px 11px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
@@ -863,8 +916,8 @@ export default function App() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ fontSize: 21, background: '#e8762c', borderRadius: 11, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏢</div>
           <div>
-            <div style={{ fontSize: 16.5, fontWeight: 800, lineHeight: 1.15 }}>Kantor 3D</div>
-            <div style={{ fontSize: 11, color: '#9fb2c8' }}>Studio Agen AI · Web &amp; Android</div>
+            <div style={{ fontSize: 16.5, fontWeight: 800, lineHeight: 1.15 }}>SIMPEG</div>
+            <div style={{ fontSize: 11, color: '#9fb2c8' }}>Puslapbinkuhan Kemhan</div>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -872,6 +925,7 @@ export default function App() {
           <button style={tabBtn(walk)} onClick={bukaMasuk}>🚶 <span className="tab-label">Masuk</span></button>
           <button style={tabBtn(view === 'papan')} onClick={() => { setView('papan'); setWalk(false) }}>📋 <span className="tab-label">Papan</span></button>
           <button style={tabBtn(view === 'tim')} onClick={() => { setView('tim'); setWalk(false) }}>👥 <span className="tab-label">Tim</span></button>
+          <button style={tabBtn(view === 'pegawai')} onClick={() => { setView('pegawai'); setWalk(false) }}>🗂 <span className="tab-label">Pegawai</span></button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {view === 'kantor' && !walk && (
@@ -910,13 +964,13 @@ export default function App() {
         <div className="panel-kenca" style={{ ...panel, position: 'absolute', top: 66, left: 12, width: 302, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 140px)', overflowY: 'auto', padding: '13px 14px', zIndex: 20 }}>
           {proyek && (
             <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
-              <div style={{ fontSize: 12, color: '#9fb2c8', fontWeight: 700 }}>PROYEK AYEUNA</div>
+              <div style={{ fontSize: 12, color: '#9fb2c8', fontWeight: 700 }}>LAYANAN AYEUNA</div>
               <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>“{proyek.instruksi}”</div>
               <div style={{ height: 8, borderRadius: 99, background: 'rgba(255,255,255,0.12)', marginTop: 8, overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: proyekPersen + '%', background: '#57a85e', borderRadius: 99, transition: 'width 0.4s' }} />
               </div>
               <div style={{ fontSize: 11.5, color: '#9fb2c8', marginTop: 5 }}>
-                {proyek.berjalan ? `⏳ Sedang berjalan — ${proyekPersen}%` : proyek.gagalDi != null ? `❌ Berhenti di tahap ${proyek.tahap[proyek.gagalDi]?.peran} — ${proyekPersen}% (buka Proyek Tim untuk coba lagi)` : proyekPersen === 100 ? '✔ Proyek selesai — 100%' : `Berhenti di ${proyekPersen}%`}
+                {proyek.berjalan ? `⏳ Sedang berjalan — ${proyekPersen}%` : proyek.gagalDi != null ? `❌ Berhenti di tahap ${proyek.tahap[proyek.gagalDi]?.peran} — ${proyekPersen}% (buka Layanan Tim untuk coba lagi)` : proyekPersen === 100 ? '✔ Layanan selesai — 100%' : `Berhenti di ${proyekPersen}%`}
               </div>
             </div>
           )}
@@ -1028,12 +1082,12 @@ export default function App() {
                 })}
               </div>
               <button onClick={() => setShowProyek((sv) => !sv)} style={{ ...btnPrimary(false), marginTop: 12, background: '#e8762c', boxShadow: '0 4px 14px rgba(200, 100, 30, 0.4)' }}>
-                🤝 Proyek Tim
+                🤝 Layanan Tim
               </button>
               {showProyek && (
                 <div style={{ marginTop: 11 }}>
                   <div style={{ fontSize: 12.5, color: '#a9bccd', lineHeight: 1.55 }}>
-                    Tulis <b style={{ color: '#e9eef5' }}>satu proyek besar</b> — <b style={{ color: '#e9eef5' }}>tim Asep</b> membaginya berurutan: riset → rencana → konten → front end → back end → evaluasi.
+                    Tulis <b style={{ color: '#e9eef5' }}>satu permintaan layanan kepegawaian</b> — <b style={{ color: '#e9eef5' }}>tim SIMPEG</b> memprosesnya berurutan: verifikasi data → cek KP → cek KGB → proses cuti → usulan penghargaan → surat &amp; dokumen akhir. Hasil setiap tahap diteruskan sebagai konteks ke tahap berikutnya.
                   </div>
                   {proyek && (
                     <div style={{ marginTop: 9, display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -1068,17 +1122,17 @@ export default function App() {
                       <textarea
                         value={proyekDraft}
                         onChange={(e) => setProyekDraft(e.target.value)}
-                        placeholder="Contoh: Buat website pemesanan online untuk kedai kopi…"
+                        placeholder="Contoh: Periksa pegawai yang KGB-nya jatuh tempo semester ini, lalu siapkan surat pemberitahuannya…"
                         rows={3}
                         maxLength={1000}
                         style={{ ...inputStyle, marginTop: 10 }}
                       />
                       <button onClick={runProyek} disabled={proyekDraft.trim().length < 5 || runningCount > 0} style={{ ...btnPrimary(proyekDraft.trim().length < 5 || runningCount > 0), marginTop: 9 }}>
-                        🚀 Jalankan Proyek Tim
+                        🚀 Jalankan Layanan Tim
                       </button>
                       <div style={{ fontSize: 11.5, color: '#7186a0', marginTop: 8, lineHeight: 1.5 }}>
                         {runningCount > 0
-                          ? 'Tunggu tugas yang sedang dikerjakan selesai dulu — proyek tim berjalan satu proses pada satu waktu.'
+                          ? 'Tunggu tugas yang sedang dikerjakan selesai dulu — layanan tim berjalan satu proses pada satu waktu.'
                           : 'Enam tahap dijalankan berurutan oleh AI sungguhan — bisa memakan waktu beberapa menit. Agen yang bekerja akan mengetik di mejanya.'}
                       </div>
                     </>
@@ -1134,7 +1188,7 @@ export default function App() {
               </button>
             </>
           ) : proyek?.berjalan ? (
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>🤝 Proyek Tim berjalan — tahap {proyek.tahap.findIndex((t) => t.status === 'dikerjakan') + 1 || proyek.tahap.filter((t) => t.status === 'selesai').length}/6 · {proyekPersen}%</span>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>🤝 Layanan Tim berjalan — tahap {proyek.tahap.findIndex((t) => t.status === 'dikerjakan') + 1 || proyek.tahap.filter((t) => t.status === 'selesai').length}/6 · {proyekPersen}%</span>
           ) : runningTask ? (
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>⏳ <b>{runningTask.agentName.split(' ')[0]}</b> sedang mengerjakan: “{ringkas(runningTask.judul || runningTask.instruction, 44)}”{antriCount ? ` · 📌 ${antriCount} dalam antrean` : ''}</span>
           ) : antriCount ? (
@@ -1179,7 +1233,7 @@ export default function App() {
                         {agenDariKey(item.tahap.agentKey) && <Avatar person={agenDariKey(item.tahap.agentKey)} size={26} />}
                         <div style={{ fontSize: 12.5, fontWeight: 700, color: '#e9eef5' }}>{agenDariKey(item.tahap.agentKey)?.name.split(' ')[0]} · {item.tahap.peran}</div>
                       </div>
-                      <div style={{ fontSize: 12, color: '#a9bccd', marginTop: 4 }}>Menunggu giliran dalam Proyek Tim.</div>
+                      <div style={{ fontSize: 12, color: '#a9bccd', marginTop: 4 }}>Menunggu giliran dalam Layanan Tim.</div>
                     </div>
                   ) : (
                     <div key={item.tugas.id} style={{ display: 'contents' }}>{taskCard(item.tugas, true)}</div>
@@ -1234,6 +1288,126 @@ export default function App() {
           </div>
           <div style={{ textAlign: 'center', fontSize: 12, color: '#7186a0', marginTop: 14 }}>
             Enam agen AI sungguhan di meja kerja — plus Tania, Fajar, Laras, Bagas, Andi, Rina, dan Joko sebagai staf pendukung di dalam kantor.
+          </div>
+        </div>
+      )}
+
+      {/* Pegawai: data pegawai Puslapbinkuhan Kemhan */}
+      {view === 'pegawai' && (
+        <div style={{ position: 'absolute', top: 60, left: 0, right: 0, bottom: 0, zIndex: 15, background: 'rgba(8, 10, 15, 0.72)', backdropFilter: 'blur(3px)', overflowY: 'auto', padding: '16px 14px 22px', fontFamily: 'system-ui, sans-serif' }}>
+          <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+            {/* Strip statistik */}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {[
+                ['Total Pegawai', statistikPegawai.total, '#eef3f9'],
+                ['PNS', statistikPegawai.pns, '#bcd6f7'],
+                ['PPPK', statistikPegawai.pppk, '#d6bcfa'],
+                ['TNI', statistikPegawai.tni, '#ffc9a3'],
+                ['KP Perlu Cek', statistikPegawai.kpCek, '#f2c94c'],
+                ['KGB ≤ 6 Bulan', statistikPegawai.kgbDekat, '#f2c94c'],
+                ['Penghargaan', statistikPegawai.penghargaan, '#8fd694'],
+                ['Menuju BUP', statistikPegawai.bup, '#ff9d97'],
+              ].map(([label, nilai, warna]) => (
+                <div key={label} style={{ flex: '1 1 105px', background: 'rgba(14,18,26,0.92)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: '10px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 21, fontWeight: 800, color: warna, lineHeight: 1.1 }}>{nilai}</div>
+                  <div style={{ fontSize: 11, color: '#9fb2c8', fontWeight: 700, marginTop: 2 }}>{label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Pencarian & saringan */}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+              <input
+                value={cariPegawai}
+                onChange={(e) => setCariPegawai(e.target.value)}
+                placeholder="🔎 Cari nama atau jabatan…"
+                style={{ ...inputStyle, flex: '1 1 220px', width: 'auto' }}
+              />
+              <div style={{ display: 'flex', gap: 5 }}>
+                {['Semua', 'PNS', 'PPPK', 'TNI'].map((g) => (
+                  <button key={g} onClick={() => setGrupPegawai(g)} style={{
+                    border: grupPegawai === g ? '1.5px solid #e9eef5' : '1.5px solid rgba(255,255,255,0.15)',
+                    background: grupPegawai === g ? '#2f6fd0' : 'rgba(255,255,255,0.05)',
+                    color: '#eef3f9', borderRadius: 999, padding: '6px 13px', cursor: 'pointer',
+                    fontSize: 12.5, fontWeight: 700, fontFamily: 'system-ui, sans-serif',
+                  }}>
+                    {g}
+                  </button>
+                ))}
+              </div>
+              <select
+                value={bidangPegawai}
+                onChange={(e) => setBidangPegawai(e.target.value)}
+                style={{ ...inputStyle, flex: '0 1 280px', width: 'auto', cursor: 'pointer' }}
+              >
+                <option value="Semua">Semua Bidang</option>
+                {BIDANG_LIST.map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
+              <span style={{ fontSize: 12, color: '#7186a0' }}>{daftarPegawai.length} pegawai ditampilkan</span>
+            </div>
+
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', marginTop: 12 }}>
+              {/* Daftar pegawai */}
+              <div style={{ flex: '1 1 460px', minWidth: 290, display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 'calc(100vh - 290px)', overflowY: 'auto', paddingRight: 2 }}>
+                {daftarPegawai.length === 0 && (
+                  <div style={{ fontSize: 13, color: '#8fa5bd', background: 'rgba(14,18,26,0.92)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: '14px 16px' }}>
+                    Tidak ada pegawai yang cocok dengan pencarian/saringan ini.
+                  </div>
+                )}
+                {daftarPegawai.map((p, i) => (
+                  <button key={p.nrpnip || i} onClick={() => setPilihPegawai(p)} style={{
+                    display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', width: '100%',
+                    background: pilihPegawai === p ? 'rgba(47,111,208,0.22)' : 'rgba(14,18,26,0.92)',
+                    border: pilihPegawai === p ? '1.5px solid #2f6fd0' : '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: 12, padding: '9px 12px', cursor: 'pointer', color: '#e9eef5',
+                    fontFamily: 'system-ui, sans-serif',
+                  }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.nama}</div>
+                      <div style={{ fontSize: 11.5, color: '#9fb2c8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.pangkat || '—'} · {p.bidang}</div>
+                    </div>
+                    <span style={grupBadge(p.grup)}>{p.grup}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Detail Buku Induk */}
+              {pilihPegawai && (
+                <div style={{ flex: '1 1 340px', minWidth: 290, background: '#f7f2e7', color: '#26344d', borderRadius: 14, padding: '18px 20px', boxShadow: '0 14px 34px rgba(0,0,0,0.5)', position: 'relative' }}>
+                  <button onClick={() => setPilihPegawai(null)} style={{ position: 'absolute', top: 10, right: 12, background: 'transparent', border: 'none', color: '#7a6a55', cursor: 'pointer', fontSize: 16 }} aria-label="Tutup detail">✕</button>
+                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.2, color: '#b3541e' }}>BUKU INDUK PEGAWAI</div>
+                  <div style={{ fontFamily: 'Georgia, serif', fontSize: 21, fontWeight: 700, lineHeight: 1.25, marginTop: 4 }}>{pilihPegawai.nama}</div>
+                  <div style={{ fontSize: 12.5, color: '#7a6a55', marginTop: 2 }}>{pilihPegawai.jabatan || '—'}</div>
+                  <div style={{ borderTop: '2px solid #d9c9a8', marginTop: 12, paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {[
+                      ['Pangkat / Golongan', pilihPegawai.pangkat],
+                      ['NRP / NIP', pilihPegawai.nrpnip],
+                      ['Grup', pilihPegawai.grup],
+                      ['Bidang', pilihPegawai.bidang],
+                      ['Masa Kerja', pilihPegawai.masa_kerja],
+                      ['Masa Pangkat', pilihPegawai.masa_pangkat],
+                      ['TMT PNS', pilihPegawai.pns_tmt],
+                      ['TMT Pangkat', pilihPegawai.pangkat_tmt],
+                      ['Status KP', pilihPegawai.kp_status ? pilihPegawai.kp_status + (pilihPegawai.kp_periode ? ` — Periode ${pilihPegawai.kp_periode}` : '') : ''],
+                      ['Status KGB', [pilihPegawai.kgb_status, pilihPegawai.kgb_tgl ? `jatuh tempo ${pilihPegawai.kgb_tgl}` : ''].filter(Boolean).join(' · ')],
+                      ['Penghargaan', pilihPegawai.hargaan],
+                      ['BUP', pilihPegawai.bup],
+                    ].map(([label, nilai]) => (
+                      <div key={label} style={{ display: 'flex', gap: 10, fontSize: 12.5, lineHeight: 1.5 }}>
+                        <span style={{ flex: '0 0 118px', fontWeight: 700, color: '#7a6a55' }}>{label}</span>
+                        <span style={{ flex: 1 }}>{nilai || '—'}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 11, color: '#96876c', marginTop: 12, lineHeight: 1.5 }}>
+                    Status KP/KGB di atas adalah hasil penyaringan awal (perkiraan) — keputusan resmi mengikuti ketentuan dan kelengkapan berkas.
+                  </div>
+                </div>
+              )}
+            </div>
+            <div style={{ textAlign: 'center', fontSize: 12, color: '#7186a0', marginTop: 14 }}>
+              Data pegawai Puslapbinkuhan Kemhan — klik nama pegawai untuk membuka Buku Induknya.
+            </div>
           </div>
         </div>
       )}

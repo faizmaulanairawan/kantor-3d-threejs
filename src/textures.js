@@ -185,10 +185,10 @@ export function signTexture() {
     ctx.fillStyle = '#ffd9a0'
     ctx.font = 'bold 104px sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText('KANTOR 3D', w / 2, 128)
+    ctx.fillText('SIMPEG', w / 2, 128)
     ctx.fillStyle = '#f3e3c8'
     ctx.font = '34px sans-serif'
-    ctx.fillText('Pengembangan Website & Aplikasi Android', w / 2, 196)
+    ctx.fillText('Puslapbinkuhan Kemhan', w / 2, 196)
     ctx.textAlign = 'left'
   })
 }
@@ -207,7 +207,7 @@ export function posterTexture() {
     ctx.fillText('KERJA', 64, 164)
     ctx.fillText('TIM', 92, 208)
     ctx.font = '16px sans-serif'
-    ctx.fillText('Kantor 3D — 2026', 58, 280)
+    ctx.fillText('SIMPEG — 2026', 58, 280)
   })
 }
 
@@ -224,14 +224,14 @@ export function logoTexture() {
     ctx.font = '800 62px system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('K3', 72, 92)
+    ctx.fillText('S', 72, 92)
     ctx.textAlign = 'left'
     ctx.fillStyle = '#26344d'
     ctx.font = '800 82px system-ui, sans-serif'
-    ctx.fillText('KANTOR 3D', 166, 72)
+    ctx.fillText('SIMPEG', 166, 72)
     ctx.fillStyle = '#7a6a55'
     ctx.font = '600 33px system-ui, sans-serif'
-    ctx.fillText('S T U D I O   W E B   &   A N D R O I D', 170, 138)
+    ctx.fillText('P U S L A P B I N K U H A N   K E M H A N', 170, 138)
   })
 }
 
