@@ -49,6 +49,40 @@ const DATA_KGB = blokData(
 )
 const DATA_PENGHARGAAN = blokData(PEGAWAI.filter((p) => p.hargaan), 'pegawai yang mendekati/mencapai milestone penghargaan')
 
+// Daftar prioritas dihitung server per permintaan (tanggal Jakarta) supaya agen
+// tidak perlu menghitung selisih tanggal sendiri — model sering keliru di situ.
+function blokPrioritas(key) {
+  if (key !== 'kgb' && key !== 'kp') return ''
+  const nowJkt = new Date(Date.now() + 7 * 3600 * 1000)
+  const y = nowJkt.getUTCFullYear()
+  const m = nowJkt.getUTCMonth()
+  const d = nowJkt.getUTCDate()
+  const hariIni = Date.UTC(y, m, d)
+  if (key === 'kgb') {
+    const due = PEGAWAI.filter((p) => p.kgb_tgl)
+      .map((p) => {
+        const [dd, mm, yy] = String(p.kgb_tgl).split('-').map(Number)
+        const t = Date.UTC(yy || 0, (mm || 1) - 1, dd || 1)
+        return { nama: p.nama, tgl: p.kgb_tgl, sisa: Math.round((t - hariIni) / 86400000) }
+      })
+      .filter((x) => x.sisa >= 0 && x.sisa <= 180)
+      .sort((a, b) => a.sisa - b.sisa)
+    if (!due.length)
+      return '\n\nPRIORITAS KGB: Tidak ada pegawai yang perkiraan KGB-nya jatuh tempo dalam 180 hari ke depan.'
+    return (
+      `\n\nPRIORITAS KGB (dihitung server per ${d}-${m + 1}-${y}): ${due.length} pegawai yang perkiraan KGB-nya jatuh tempo dalam 180 hari ke depan:\n` +
+      due.map((x, i) => `${i + 1}. ${x.nama} — ${x.tgl} (${x.sisa} hari lagi)`).join('\n') +
+      '\nUntuk pertanyaan tentang KGB yang dekat atau jatuh tempo dalam 6 bulan, gunakan daftar prioritas ini persis apa adanya; jangan menambahkan nama lain dari daftar lengkap.'
+    )
+  }
+  const cek = PEGAWAI.filter((p) => p.kp_status && p.kp_status.includes('CEK'))
+  return (
+    `\n\nPRIORITAS KP (dihitung server): ${cek.length} pegawai berstatus CEK (masa pangkat sudah melewati perkiraan waktu KP):\n` +
+    cek.map((p, i) => `${i + 1}. ${p.nama}${p.kp_periode ? ` — periode ${p.kp_periode}` : ''}`).join('\n') +
+    '\nUntuk pertanyaan tentang siapa yang KP-nya perlu diperiksa, gunakan daftar prioritas ini.'
+  )
+}
+
 const AGEN = {
   data: {
     nama: 'Asep',
@@ -135,7 +169,7 @@ export async function onRequestPost(context) {
   if (!env.AI) return json({ error: 'Binding Workers AI (AI) belum terhubung di server.' }, 500)
 
   const messages = [
-    { role: 'system', content: agen.sistem },
+    { role: 'system', content: agen.sistem + blokPrioritas(body.agentKey) },
     { role: 'user', content: instruction },
   ]
 
